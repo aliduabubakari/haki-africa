@@ -6,6 +6,7 @@ from collections import Counter, defaultdict
 from statistics import mean
 
 from .methods import METHODS, ineligibility
+from .models import make_estimator
 from .specs import Categorical
 
 
@@ -110,8 +111,6 @@ def _fairlearn_decisions(model, constraint, validation, validation_labels, valid
 def evaluate(spec, card, training, validation, test, mitigation, estimator, seed=None):
     try:
         from sklearn.compose import ColumnTransformer
-        from sklearn.ensemble import RandomForestClassifier
-        from sklearn.linear_model import LogisticRegression
         from sklearn.metrics import average_precision_score, balanced_accuracy_score, roc_curve
         from sklearn.pipeline import Pipeline
         from sklearn.preprocessing import OneHotEncoder, StandardScaler
@@ -146,11 +145,7 @@ def evaluate(spec, card, training, validation, test, mitigation, estimator, seed
         ("numeric", StandardScaler(), numeric),
         ("categorical", OneHotEncoder(handle_unknown="ignore"), categorical),
     ])
-    if estimator == "random_forest":
-        classifier = RandomForestClassifier(n_estimators=80, min_samples_leaf=5,
-                                            random_state=spec.seed_roles.estimator, n_jobs=1)
-    else:
-        classifier = LogisticRegression(max_iter=1000, random_state=spec.seed_roles.estimator)
+    classifier = make_estimator(estimator, seed=spec.seed_roles.estimator)
     pipeline = Pipeline([("features", preprocessor), ("model", classifier)])
     pipeline.fit(predictors(training), train_labels, **fit_args)
     threshold = None

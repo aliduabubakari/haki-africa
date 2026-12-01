@@ -2,6 +2,8 @@
 
 from textwrap import dedent
 
+from .models import DEFAULT_ESTIMATOR
+
 
 def simulated_script():
     return dedent('''\
@@ -28,7 +30,8 @@ def simulated_script():
         ''')
 
 
-def observed_script(grades, methods, folds, seed, target, epochs):
+def observed_script(grades, methods, folds, seed, target, epochs, *, estimator=DEFAULT_ESTIMATOR,
+                    source_sha256=None, household_sha256=None):
     header = dedent('''\
         """Replay the benchmark using an authorised local MICS household-member file."""
 
@@ -41,11 +44,15 @@ def observed_script(grades, methods, folds, seed, target, epochs):
             parser = argparse.ArgumentParser(description=__doc__)
             parser.add_argument("source", help="Authorised local MICS .sav or .dta file")
             parser.add_argument("--output", required=True, help="New directory for replay results")
-            args = parser.parse_args()
         ''')
+    if household_sha256 is not None:
+        header += '    parser.add_argument("--household", required=True, help="Local companion MICS household file")\n'
+    header += "    args = parser.parse_args()\n"
     run = (
         f"    run_observed(args.source, args.output, grades={list(grades)!r}, "
         f"methods={list(methods)!r},\n"
-        f"                 folds={folds!r}, seed={seed!r}, target={target!r}, epochs={epochs!r})\n"
+        f"                 folds={folds!r}, seed={seed!r}, target={target!r}, epochs={epochs!r}, estimator={estimator!r},\n"
+        f"                 household_source={'args.household' if household_sha256 is not None else 'None'},\n"
+        f"                 source_sha256={source_sha256!r}, household_sha256={household_sha256!r})\n"
     )
     return header + run + '\n\nif __name__ == "__main__":\n    main()\n'

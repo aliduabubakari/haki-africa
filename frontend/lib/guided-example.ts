@@ -18,3 +18,9 @@ export const guidedCohorts = {
   different: { title: "Different starting rates", design: settings },
   similar: { title: "Same starting rates", design: { ...settings, female_rate: 10, male_rate: 10 } },
 };
+
+export type GuidedCohort = keyof typeof guidedCohorts;
+
+export function isGuidedCohort(value: string | null): value is GuidedCohort {
+  return value !== null && Object.hasOwn(guidedCohorts, value);
+}

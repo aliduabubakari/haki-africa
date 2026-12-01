@@ -15,13 +15,16 @@ endif
 ifneq ($(strip $(MICS_FILE)),)
 MICS_OVERRIDE := -f compose.mics.yaml
 endif
+ifneq ($(strip $(MICS_HOUSEHOLD_FILE)),)
+MICS_OVERRIDE += -f compose.household.yaml
+endif
 ifeq ($(PLAYGROUND),1)
 FRONTEND_OVERRIDE := -f compose.frontend.yaml
 endif
 COMPOSE := docker compose -f compose.yaml
 S3_COMPOSE := docker compose --env-file $(S3_ENV) -f compose.yaml -f compose.s3.yaml
 AISTOR_COMPOSE := docker compose --env-file $(AISTOR_ENV) -f compose.yaml -f compose.aistor.yaml
-export HAKI_PORT HAKI_FRONTEND_PORT HAKI_WITH_GAN MICS_FILE MICS_FORMAT MINIO_LICENSE_FILE
+export HAKI_PORT HAKI_FRONTEND_PORT HAKI_WITH_GAN MICS_FILE MICS_FORMAT MICS_HOUSEHOLD_FILE MICS_HOUSEHOLD_FORMAT MINIO_LICENSE_FILE
 
 .PHONY: help setup run test build docker-up docker-down docker-logs docker-s3-up docker-s3-down docker-aistor-up docker-aistor-down playground-up playground-down frontend-dev frontend-check
 

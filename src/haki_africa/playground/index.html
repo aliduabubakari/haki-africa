@@ -92,6 +92,7 @@
         <h2>Run on local MICS data</h2>
         <div class="number-row">
           <div><label for="observed-cohort">Prior-year cohort</label><select id="observed-cohort"><option value="jhs1">JHS 1</option><option value="jhs12">JHS 1 and 2</option></select></div>
+          <div><label for="observed-estimator">Model</label><select id="observed-estimator"><option value="logistic_regression">Logistic regression</option></select></div>
           <div><label for="observed-target">Training outcome target (%)</label><input id="observed-target" type="number" min="5" max="40" step=".1" value="10" required></div>
         </div>
         <label class="checkbox"><input id="include-ctgan" type="checkbox"> Include CTGAN (takes longer)</label>

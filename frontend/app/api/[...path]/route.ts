@@ -1,12 +1,17 @@
 type Context = { params: Promise<{ path: string[] }> };
 
-const reads = /^(?:health|context|runs(?:\/[a-f0-9-]{32,36}(?:\/artifacts\/[a-zA-Z0-9_-]+)?)?)$/;
-const writes = /^(?:preview|runs|observed-runs)$/;
+const reads = /^(?:health|context|datasets\/mics-jhs1|runs(?:\/[a-f0-9-]{32,36}(?:\/artifacts\/[a-zA-Z0-9_-]+)?)?)$/;
+const routes = {
+  GET: reads,
+  POST: /^(?:preview|runs|observed-runs|datasets\/simulated)$/,
+  DELETE: /^runs\/simulated$/,
+};
 
 async function forward(request: Request, { params }: Context) {
   const path = (await params).path.join("/");
   const isPost = request.method === "POST";
-  if (!(isPost ? writes : reads).test(path)) {
+  const allowed = routes[request.method as keyof typeof routes];
+  if (!allowed?.test(path)) {
     return Response.json({ detail: "Endpoint not found." }, { status: 404 });
   }
 
@@ -44,3 +49,5 @@ async function forward(request: Request, { params }: Context) {
 
 export const GET = forward;
 export const POST = forward;
+
+export const DELETE = forward;

@@ -10,15 +10,17 @@ from threading import Event, Thread
 from uuid import UUID
 
 from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import FileResponse, Response, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from ..evaluation import check_evaluation_support
+from ..models import DEFAULT_ESTIMATOR, model_options
 from ..specs import Scenario
 from .config import Settings, file_digest
 from .designs import Design, ObservedDesign, cell_targets, design_spec, method_selection
 from .jobs import JobStore, QueueFull
-from .storage import make_store, read_json
+from .profiles import observed_profile, simulation_profile
+from .storage import make_store, read_json, run_prefix
 from .worker import serve_jobs
 
 
@@ -37,10 +39,16 @@ def observed_view(candidate):
     if candidate.get("row_origin") != "observed_survey" or "comparisons" not in candidate:
         raise ValueError("Provide an aggregate observed report from haki-africa observe")
     result = {key: candidate[key] for key in ("row_origin", "outcome", "cohort", "protocol", "interpretation")}
-    result["comparisons"] = [
-        {key: row[key] for key in ("method", "added_row_origin", "overall", "by_group", "signed_gaps_male_minus_female")}
-        for row in candidate["comparisons"]
-    ]
+    result["estimator"] = candidate.get("estimator", DEFAULT_ESTIMATOR)
+    keys = ("method", "added_row_origin", "overall", "by_group", "signed_gaps_male_minus_female", "by_attribute")
+    result["comparisons"] = [{key: row[key] for key in keys if key in row} for row in candidate["comparisons"]]
+    if "source" in candidate:
+        result["source"] = {key: candidate["source"][key] for key in ("id", "url", "sha256") if key in candidate["source"]}
+    if context := candidate.get("household_context"):
+        result["household_context"] = {
+            **{key: context[key] for key in ("source", "join", "fields", "timing")},
+            "comparisons": [{key: row[key] for key in keys if key in row} for row in context["comparisons"]],
+        }
     return result
 
 
@@ -100,13 +108,29 @@ def create_app(settings=None, *, embedded_worker=False):
             "scenario": card.model_dump(mode="json"), "baseline": historical,
             "baseline_test_fingerprint": baseline_fingerprint,
             "observed": observed, "observed_run_enabled": settings.observed_source is not None,
+            "observed_household_enabled": settings.observed_household is not None,
+            "models": model_options(),
             "observed_ctgan_enabled": find_spec("ctgan") is not None and find_spec("torch") is not None,
         }
 
     @app.post("/api/preview")
     def preview(design: Design):
         cells = cell_targets(design)
-        return {"cells": cells, "methods": method_selection(design, cells, template)}
+        return {"cells": cells, "methods": method_selection(design, cells, template),
+                "profile": simulation_profile(card, cells, template)}
+
+    @app.post("/api/datasets/simulated")
+    def simulated_dataset(design: Design):
+        return simulation_profile(card, cell_targets(design), template, detailed=True)
+
+    @app.get("/api/datasets/mics-jhs1")
+    def mics_jhs1():
+        try:
+            return JSONResponse(observed_profile(settings.observed_source, settings.observed_household),
+                                headers={"Cache-Control": "private, no-store"})
+        except (OSError, ValueError, ImportError) as exc:
+            log.warning("Could not profile Ghana MICS JHS 1: %s", type(exc).__name__)
+            raise HTTPException(503, detail="Check the configured Ghana MICS file and try again.") from exc
 
     def submit_job(kind, payload):
         try:
@@ -130,15 +154,45 @@ def create_app(settings=None, *, embedded_worker=False):
     def submit_observed(design: ObservedDesign):
         if settings.observed_source is None:
             raise HTTPException(409, detail="Configure a local MICS file to enable observed comparisons")
+        household = settings.observed_household if design.household_context else None
+        if design.household_context and household is None:
+            raise HTTPException(409, detail="Configure the companion Ghana MICS household file to add household context.")
         try:
             digest = file_digest(settings.observed_source)
+            household_digest = file_digest(household) if household is not None else None
         except OSError as exc:
-            raise HTTPException(503, detail="The configured local MICS file is unavailable") from exc
-        return submit_job("observed", {**design.model_dump(), "source_sha256": digest})
+            raise HTTPException(503, detail="A configured local MICS file is unavailable.") from exc
+        if ((design.profile_sha256 is not None and design.profile_sha256 != digest) or
+                (design.household_profile_sha256 is not None and design.household_profile_sha256 != household_digest)):
+            raise HTTPException(409, detail="A survey file changed after you explored it. Reopen Explore data and use the updated profile.")
+        return submit_job("observed", {
+            **design.model_dump(exclude={"profile_sha256", "household_profile_sha256"}),
+            "source_sha256": digest, "household_sha256": household_digest,
+        })
 
     @app.get("/api/runs")
     def list_runs(limit: int = Query(20, ge=1, le=100), offset: int = Query(0, ge=0)):
-        return {"runs": jobs.list(limit, offset), "limit": limit, "offset": offset}
+        return {"runs": jobs.list(limit, offset), "limit": limit, "offset": offset,
+                "clearable_simulations": jobs.clearable_simulations()}
+
+    @app.delete("/api/runs/simulated")
+    def clear_simulations():
+        ids, active = jobs.begin_simulation_cleanup()
+        cleared = 0
+        pending = 0
+        for key in ids:
+            try:
+                if store.name == "filesystem":
+                    directory = (store.root / run_prefix(key)).resolve()
+                    if any(path and path.resolve().is_relative_to(directory)
+                           for path in (settings.observed_source, settings.observed_report, settings.observed_household)):
+                        raise ValueError("Run directory contains a configured observed data file")
+                store.delete_run(key)
+                cleared += jobs.finish_simulation_cleanup(key)
+            except Exception:
+                pending += 1
+                log.exception("Could not clear simulation run %s", key)
+        return {"cleared": cleared, "pending_cleanup": pending, "active_simulations": active}
 
     def legacy(key):
         directory = settings.state / key
@@ -151,6 +205,8 @@ def create_app(settings=None, *, embedded_worker=False):
     def status(run_id: UUID):
         key = run_id.hex
         record = jobs.get(key)
+        if record and record["status"] == "deleting":
+            raise HTTPException(404, detail="Run not found")
         try:
             if record is None:
                 kind, directory, names = legacy(key)

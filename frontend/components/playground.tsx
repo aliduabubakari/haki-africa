@@ -9,6 +9,8 @@ import { Simulation } from "./simulation";
 import { Guided } from "./guided";
 import { Shell } from "./shell";
 import { exampleResult } from "../lib/example-result";
+import { isGuidedCohort } from "../lib/guided-example";
+import { ModelSelect } from "./model-select";
 
 type View = "guide" | "example" | "custom" | "observed" | "history" | "baseline" | "results";
 const views: Record<View, { title: string; description: string }> = {
@@ -32,17 +34,27 @@ const kindLabel = { simulation: "Synthetic experiment", observed: "Observed MICS
 const statusLabel = { queued: "Queued", running: "Running", complete: "Complete", failed: "Failed" };
 const shortId = (id: string) => id.slice(0, 8);
 
-function ObservedForm({ context, submitting, onRun }: {
+function ObservedForm({ context, submitting, onRun, profileSha, householdSha }: {
   context: BackendContext | null; submitting: boolean; onRun: (design: ObservedDesign) => void;
+  profileSha?: string; householdSha?: string;
 }) {
   const [cohort, setCohort] = useState("jhs1");
   const [target, setTarget] = useState("10");
+  const [estimator, setEstimator] = useState("logistic_regression");
   const [ctgan, setCtgan] = useState(false);
+  const [includeHousehold, setIncludeHousehold] = useState(!!householdSha);
   const enabled = !!context?.observed_run_enabled;
+  const householdEnabled = !!context?.observed_household_enabled;
+  const compareHousehold = includeHousehold && householdEnabled;
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (enabled && !submitting) onRun({ cohort, target_percent: Number(target), ctgan: ctgan && !!context?.observed_ctgan_enabled });
+    if (enabled && !submitting && (!includeHousehold || householdEnabled)) onRun({
+      cohort, estimator, target_percent: Number(target), ctgan: ctgan && !!context?.observed_ctgan_enabled,
+      profile_sha256: cohort === "jhs1" ? profileSha : undefined,
+      household_context: compareHousehold,
+      household_profile_sha256: compareHousehold ? householdSha : undefined,
+    });
   }
 
   return <>
@@ -59,15 +71,30 @@ function ObservedForm({ context, submitting, onRun }: {
             <label className="field">Target share of non-attendance in training (%)
               <input type="number" min={5} max={40} step={0.1} required value={target} onChange={event => setTarget(event.target.value)} />
             </label>
+            <ModelSelect models={context?.models ?? []} value={estimator} onChange={setEstimator} />
+          </div>
+          <div className="household-setup">
+            <label className="check"><input type="checkbox" checked={compareHousehold} disabled={!householdEnabled}
+              onChange={event => setIncludeHousehold(event.target.checked)} aria-describedby="household-option-help" />
+              Add household context
+            </label>
+            <p className="hint" id="household-option-help">{householdEnabled
+              ? "Compare the current inputs with a second model that also sees household size and internet access at home."
+              : "Connect the companion Ghana MICS household file to enable this comparison."}
+              {" "}<Link href="/explore?dataset=mics&section=household">Explore the household fields</Link>
+            </p>
           </div>
           <label className="check"><input type="checkbox" checked={ctgan && !!context?.observed_ctgan_enabled}
             disabled={!context?.observed_ctgan_enabled} onChange={event => setCtgan(event.target.checked)} />
             Include CTGAN
           </label>
+          <p className="hint"><Link href="/explore?dataset=mics">Explore the JHS 1 survey profile</Link></p>
           {!context?.observed_ctgan_enabled && <p className="hint">CTGAN is unavailable in this installation. You can still compare the other training methods.</p>}
         </div>
         <div className="panel-footer">
-          <button type="submit" className="button primary" disabled={submitting}>{submitting ? "Submitting…" : "Run observed benchmark"}</button>
+          <button type="submit" className="button primary" disabled={submitting || (includeHousehold && !householdEnabled)}>
+            {submitting ? "Submitting…" : compareHousehold ? "Compare feature sets" : "Run observed benchmark"}
+          </button>
         </div>
       </> : <p className="callout panel-body">
         {context ? "Configure a local Ghana MICS file to enable new observed runs." : "Waiting for backend configuration."}
@@ -80,40 +107,95 @@ function ObservedForm({ context, submitting, onRun }: {
   </>;
 }
 
+type ClearResult = { cleared: number; pending_cleanup: number; active_simulations: number };
+type HistoryPage = { runs: RunSummary[]; clearable_simulations: number };
+
 function RunHistory({ onOpen }: { onOpen: (id: string) => void }) {
   const [offset, setOffset] = useState(0);
   const [revision, setRevision] = useState(0);
-  const [page, setPage] = useState<{ runs?: RunSummary[]; error?: string; offset: number; revision: number }>();
+  const [page, setPage] = useState<{ data?: HistoryPage; error?: string; offset: number; revision: number }>();
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [clearing, setClearing] = useState(false);
+  const [clearError, setClearError] = useState("");
+  const [cleared, setCleared] = useState<ClearResult>();
+  const keepRuns = useRef<HTMLButtonElement>(null);
+  const clearButton = useRef<HTMLButtonElement>(null);
   const current = page?.offset === offset && page?.revision === revision ? page : null;
+  const runs = current?.data?.runs;
+  const clearable = current?.data?.clearable_simulations ?? 0;
 
   useEffect(() => {
     const controller = new AbortController();
-    api<{ runs: RunSummary[] }>(`runs?limit=${historySize + 1}&offset=${offset}`, { signal: controller.signal }).then(
-      result => { if (!controller.signal.aborted) setPage({ runs: result.runs, offset, revision }); },
+    api<HistoryPage>(`runs?limit=${historySize + 1}&offset=${offset}`, { signal: controller.signal }).then(
+      result => { if (!controller.signal.aborted) setPage({ data: result, offset, revision }); },
       error => { if (!controller.signal.aborted) setPage({ error: errorMessage(error), offset, revision }); },
     );
     return () => controller.abort();
   }, [offset, revision]);
 
+  async function clearSimulatedRuns() {
+    if (clearing) return;
+    setClearing(true);
+    setClearError("");
+    setCleared(undefined);
+    try {
+      setCleared(await api<ClearResult>("runs/simulated", { method: "DELETE" }));
+    } catch (error) {
+      setClearError(errorMessage(error));
+    } finally {
+      setConfirmClear(false);
+      setClearing(false);
+      setOffset(0);
+      setRevision(value => value + 1);
+    }
+  }
+
   return <section className="panel result-panel">
-    <div className="panel-heading split"><div><h2>Saved runs</h2><p>Open a completed experiment or check a run in progress.</p></div>
-      <button type="button" className="button secondary" onClick={() => setRevision(value => value + 1)}>Refresh</button></div>
+    <div className="panel-heading split history-heading"><div><h2>Saved runs</h2><p>Open a completed experiment or check a run in progress.</p></div>
+      <div className="history-actions">
+        <button type="button" className="button secondary" onClick={() => setRevision(value => value + 1)}>Refresh</button>
+        <button type="button" className="button secondary" ref={clearButton} disabled={!clearable || clearing}
+          aria-expanded={confirmClear} aria-controls={confirmClear ? "clear-simulations" : undefined} onClick={() => {
+            setConfirmClear(true);
+            requestAnimationFrame(() => keepRuns.current?.focus());
+          }}>Clear saved simulation runs</button>
+      </div>
+    </div>
+    {confirmClear && <section id="clear-simulations" className="callout" aria-labelledby="clear-simulations-title">
+      <h3 id="clear-simulations-title">Clear saved simulation runs?</h3>
+      <p>This permanently deletes finished simulation runs and their results, datasets, and notebooks. Built-in examples, observed MICS runs, the original survey file, and the reference baseline stay available. Simulations in progress can be cleared after they finish.</p>
+      <div className="history-actions">
+        <button type="button" className="button secondary" ref={keepRuns} disabled={clearing} onClick={() => {
+          setConfirmClear(false);
+          clearButton.current?.focus();
+        }}>Keep runs</button>
+        <button type="button" className="button primary" disabled={clearing} onClick={() => void clearSimulatedRuns()}>
+          {clearing ? "Clearing…" : "Delete finished simulations"}
+        </button>
+      </div>
+    </section>}
+    {clearError && <p className="callout" role="alert">{clearError}</p>}
+    {cleared && <div className="callout" role="status">
+      <p>{cleared.cleared === 1 ? "Cleared 1 simulated run." : `Cleared ${cleared.cleared} simulated runs.`}</p>
+      {cleared.pending_cleanup > 0 && <p>Some files still need cleanup. Use Clear saved simulation runs to retry.</p>}
+      {cleared.active_simulations > 0 && <p>{cleared.active_simulations === 1 ? "1 simulation is" : `${cleared.active_simulations} simulations are`} queued or running.</p>}
+    </div>}
     {!current && <p className="callout" role="status">Loading runs…</p>}
     {current?.error && <p className="callout" role="alert">{current.error}</p>}
-    {current?.runs?.length === 0 && <p className="callout">No runs on this page.</p>}
-    {!!current?.runs?.length && <div className="table-scroll" tabIndex={0} role="region" aria-label="Saved runs">
+    {runs?.length === 0 && <p className="callout">No runs on this page.</p>}
+    {!!runs?.length && <div className="table-scroll" tabIndex={0} role="region" aria-label="Saved runs">
       <table>
         <thead><tr><th scope="col">Run</th><th scope="col">Created</th><th scope="col">Status</th></tr></thead>
-        <tbody>{current.runs.slice(0, historySize).map(run => <tr key={run.id}>
+        <tbody>{runs.slice(0, historySize).map(run => <tr key={run.id}>
           <th scope="row"><button className="link-button" type="button" onClick={() => onOpen(run.id)}>{kindLabel[run.kind]} · {shortId(run.id)}</button></th>
           <td>{new Date(run.created * 1000).toLocaleString()}</td>
           <td>{statusLabel[run.status]}</td>
         </tr>)}</tbody>
       </table>
     </div>}
-    {(offset > 0 || (current?.runs?.length ?? 0) > historySize) && <div className="panel-footer">
+    {(offset > 0 || (runs?.length ?? 0) > historySize) && <div className="panel-footer">
       <button type="button" className="button secondary" disabled={offset === 0} onClick={() => setOffset(value => value - historySize)}>Previous page</button>
-      <button type="button" className="button secondary" disabled={(current?.runs?.length ?? 0) <= historySize}
+      <button type="button" className="button secondary" disabled={(runs?.length ?? 0) <= historySize}
         onClick={() => setOffset(value => value + historySize)}>Next page</button>
     </div>}
   </section>;
@@ -180,6 +262,13 @@ export function Playground() {
   const rawId = params.get("run");
   const runId = rawId && runIdPattern.test(rawId) ? rawId.replaceAll("-", "") : null;
   const requestedView = params.get("view");
+  const cohortParameter = params.get("cohort");
+  const guidedCohort = isGuidedCohort(cohortParameter) ? cohortParameter : "different";
+  const startWithData = params.get("step") === "data";
+  const fingerprint = params.get("profile");
+  const observedProfile = fingerprint && /^[a-f0-9]{64}$/.test(fingerprint) ? fingerprint : undefined;
+  const householdFingerprint = params.get("household");
+  const householdProfile = householdFingerprint && /^[a-f0-9]{64}$/.test(householdFingerprint) ? householdFingerprint : undefined;
   const view: View = runId ? "results"
     : requestedView === "example" || requestedView === "custom" || requestedView === "observed"
       || requestedView === "history" || requestedView === "baseline" ? requestedView : "guide";
@@ -267,7 +356,8 @@ export function Playground() {
       <button type="button" className="button secondary" onClick={() => { setContextError(""); setContextRevision(value => value + 1); }}>Retry connection</button>
     </div>}
     {view === "history" && <RunHistory onOpen={openRun} />}
-    {view === "guide" && <Guided submitting={submitting} onRun={design => void submit("simulation", design)} />}
+    {view === "guide" && <Guided key={`${guidedCohort}-${startWithData}`} initialCohort={guidedCohort} startWithData={startWithData}
+      submitting={submitting} onRun={design => void submit("simulation", design)} />}
     {view === "example" && <>
       <section className="panel result-panel">
         <div className="panel-heading"><h2>Finding students who might need support</h2>
@@ -289,7 +379,8 @@ export function Playground() {
         submitting={submitting} onRun={design => void submit("simulation", design)} />
     </div>
     <div hidden={view !== "observed"}>
-      <ObservedForm context={context} submitting={submitting} onRun={design => void submit("observed", design)} />
+      <ObservedForm key={`${observedProfile ?? ""}:${householdProfile ?? ""}`} profileSha={observedProfile} householdSha={householdProfile} context={context}
+        submitting={submitting} onRun={design => void submit("observed", design)} />
     </div>
     {submission?.view === view && submission.state === "failed" && <p className="callout" role="alert">{submission.message}</p>}
     {view === "baseline" && (context ? <Baseline results={context.baseline} /> : !contextError && <p role="status">Loading reference results…</p>)}

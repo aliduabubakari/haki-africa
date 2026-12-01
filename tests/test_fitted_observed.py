@@ -1,9 +1,13 @@
 """Regression checks for exact fitted draws and held-out observed comparisons."""
 
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from haki_africa.fitted import fit_generator, sample_fitted
-from haki_africa.observed import FEATURES, evaluate_observed
+from haki_africa.observed import FEATURES, evaluate_observed, run_observed
 
 
 def observed_fixture():
@@ -56,3 +60,23 @@ class FittedTests(unittest.TestCase):
             self.assertTrue(all(n > 0 for n in synthetic["added_positives_by_group"].values()))
         self.assertEqual(copula["by_group"]["female"]["positives"], 24)
         self.assertEqual(copula["by_group"]["male"]["positives"], 24)
+
+    def test_new_observed_estimators_preserve_weights_and_replay_choice(self):
+        rows = observed_fixture()
+        for estimator in ("decision_tree", "gradient_boosting"):
+            with self.subTest(estimator=estimator), TemporaryDirectory() as work:
+                source = Path(work) / "fixture.sav"
+                source.write_bytes(b"fixture")
+                output = Path(work) / "report"
+                with patch("haki_africa.observed.load_ghana_mics", return_value=rows):
+                    report = run_observed(source, output, methods=["observed", "reweighted"], estimator=estimator)
+                self.assertEqual(report["estimator"], estimator)
+                reference, weighted = report["comparisons"]
+                self.assertEqual(reference["by_group"]["female"]["rows"], weighted["by_group"]["female"]["rows"])
+                self.assertEqual([fold["observed_test_fingerprint"] for fold in reference["folds"]],
+                                 [fold["observed_test_fingerprint"] for fold in weighted["folds"]])
+                script = (output / "replay.py").read_text()
+                notebook = json.loads((output / "observed-experiment.ipynb").read_text())
+                self.assertIn(f"estimator={estimator!r}", script)
+                self.assertIn(f"estimator={estimator!r}", notebook["cells"][1]["source"])
+                compile(script, "replay.py", "exec")

@@ -15,6 +15,8 @@ The three postprocessing methods use [Fairlearn ThresholdOptimizer](https://fair
 
 For the initial selector, each postprocessing method requires permission and availability of group membership at prediction time and at least 10 positive and 10 negative validation rows per group. These counts are an explicit Playground rule for eligibility. Resampling requires at least five training rows in each cell. Reweighting requires nonempty cells. When a preferred method is blocked, the selector explains the reason and suggests reweighting or a baseline comparison. Users can choose another available method or compare all eligible methods. The engine rechecks eligibility when it runs the spec.
 
+Custom synthetic experiments offer logistic regression, a shallow decision tree, random forest, and gradient boosting. Each supports training weights and provides probability scores for the same threshold policies. The Playground can compare saved synthetic runs on a shared test cohort.
+
 The [method registry](../src/haki_africa/methods.py) is independent of Ghana scenario names or group labels. Future scenario adapters can pass their own group counts and prediction-time data availability using the same contract. The observed Ghana MICS view remains a separate benchmark of observed training and augmentation methods.
 
 To reproduce the six-method example from the repository root:

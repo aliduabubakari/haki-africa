@@ -62,15 +62,29 @@ MICS_FILE="/absolute/path/to/hl.sav" make docker-up
 
 The optional Compose override mounts the input read-only into both containers. The app hashes the file when a job is submitted and the worker verifies the fingerprint before and after the benchmark. Observed artifacts are aggregate results, a notebook, and a Python replay script. The input file is excluded from the Docker build context and the artifact store. For local, non-Docker use, set `HAKI_OBSERVED_SOURCE` to an authorised file or pass `--observed-source` to the CLI.
 
+To enable **Add household context** in the Next.js Playground, supply the companion household file from the same survey release.
+
+```bash
+MICS_FILE="/absolute/path/to/hl.sav" \
+MICS_HOUSEHOLD_FILE="/absolute/path/to/hh.sav" make playground-up
+```
+
+The worker and API mount both files read-only. Use `MICS_FORMAT=dta` for two Stata files, or `MICS_HOUSEHOLD_FORMAT` if the household file format differs. For a local service set `HAKI_OBSERVED_HOUSEHOLD` or pass `--observed-household`. Explore Data shows the household join coverage, sources, fingerprints and distributions. The household profile serves aggregate statistics. Runs started from that profile verify both fingerprints.
+
+**Explore data** profiles the simulated training records before a run. It shows the first five study records, completeness by field, feature distributions, and differences across recorded groups. A configured Ghana MICS file is profiled on the local deployment. The five-row survey preview excludes household, cluster and respondent identifiers and is served without caching. Observed run artifacts still contain aggregates and replay files. Installations without local microdata show the bundled aggregate audit, including survey-weighted estimates and the diagnostic household split. The benchmark uses its own survey-cluster folds. When an observed experiment starts from the explorer, the API checks that the file still matches the profiled fingerprint.
+
 ## API for the frontend
 
 | Endpoint | Contract |
 | --- | --- |
 | `GET /api/health` | Readiness of the job catalogue and configured artifact store |
-| `GET /api/context` | Scenario, original comparison results, observed configuration |
-| `POST /api/preview` | Resolved training cell counts and method eligibility |
+| `GET /api/context` | Scenario, model choices, original comparison results, observed configuration |
+| `POST /api/preview` | Resolved training cell counts, simulated dataset profile, and method eligibility |
+| `POST /api/datasets/simulated` | Profile of the exact simulated training data, including the first five study records and field distributions |
+| `GET /api/datasets/mics-jhs1` | Ghana MICS JHS 1 profile and optional household coverage and provenance, or the bundled aggregate audit without local files |
 | `POST /api/runs`, `POST /api/observed-runs` | Validate input and return an HTTP 202 run ID |
-| `GET /api/runs?limit=20&offset=0` | Persisted run summaries for history views |
+| `GET /api/runs?limit=20&offset=0` | Persisted run summaries and the count of simulations that can be cleared |
+| `DELETE /api/runs/simulated` | Clear finished simulated runs and their stored artifacts |
 | `GET /api/runs/{id}` | Queued, running, complete, or failed state. Completed runs include results and downloadable artifact metadata. |
 | `GET /api/runs/{id}/artifacts/{kind}` | Download metrics or a notebook. Simulated runs also include generation audits and manifests. The `bundle` contains the complete published run. |
 
@@ -79,6 +93,8 @@ For new simulation runs, the catalogue also exposes the individual `script`, `ip
 The machine-readable contract is at `/openapi.json`. The current deployment binds its published port to loopback. Keep that boundary for this single-user setup.
 
 ## Recovery and backups
+
+Run history can clear completed or failed simulations and remove their artifacts from disk or S3. Built-in simulation examples, observed runs, the local MICS file, packaged reference results, and queued or running jobs stay available. If storage is unavailable during cleanup, the affected simulations are hidden from history and can be cleared again when storage recovers.
 
 The API saves the resolved scenario and experiment in SQLite before acknowledging a submission. A worker renews its claim while it runs. If a worker exits unexpectedly, a later worker can reclaim the job after the 90-second lease expires. Each attempt writes to its own artifact prefix. The API exposes artifacts only after the current claim successfully records completion. Interrupted attempts can leave unreferenced objects, which are safe to remove during offline maintenance after checking the catalogue.
 

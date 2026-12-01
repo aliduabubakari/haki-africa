@@ -83,3 +83,31 @@ class FairnessMethodTests(unittest.TestCase):
             draft["group_at_prediction"] = False
             with self.assertRaisesRegex(ValueError, "prediction time"):
                 run_experiment(Experiment.model_validate(draft), card, Path(working) / "blocked")
+
+    def test_new_estimators_support_each_method_on_the_same_test_cohort(self):
+        spec, card = load_design(EXAMPLE)
+        draft = spec.model_dump(mode="json")
+        arm = "same_marginals_unequal_prevalence"
+        draft["training_arms"] = {arm: draft["training_arms"][arm]}
+        methods = [row["mitigation"] for row in draft["model_comparisons"]]
+        estimators = ("decision_tree", "gradient_boosting")
+        draft["model_comparisons"] = [
+            {"estimator": estimator, "mitigation": method}
+            for estimator in estimators for method in methods
+        ]
+
+        with tempfile.TemporaryDirectory() as working:
+            output = Path(working) / "run"
+            manifest = run_experiment(Experiment.model_validate(draft), card, output)
+            results = json.loads((output / "model-results.json").read_text())["comparisons"]
+            self.assertEqual(len(results), len(methods) * len(estimators))
+            self.assertEqual({row["test_fingerprint"] for row in results},
+                             {manifest["reference_fingerprints"]["test"]})
+            for estimator in estimators:
+                rows = [row for row in results if row["method"]["estimator"] == estimator]
+                self.assertEqual({row["method"]["mitigation"] for row in rows}, set(methods))
+                baseline = next(row for row in rows if row["method"]["mitigation"] == "none")
+                for row in rows:
+                    self.assertIsNotNone(row["fairness_differences"]["equal_opportunity_difference"])
+                    if row["mitigation_stage"] == "postprocessing":
+                        self.assertEqual(row["overall"]["average_precision"], baseline["overall"]["average_precision"])

@@ -9,11 +9,73 @@ export type SimulationDesign = {
   method: string;
 };
 
-export type ObservedDesign = { cohort: string; target_percent: number; ctgan: boolean };
+export type ModelOption = { id: string; label: string; description: string };
+export type ObservedDesign = {
+  cohort: string; estimator: string; target_percent: number; ctgan: boolean;
+  profile_sha256?: string; household_context?: boolean; household_profile_sha256?: string;
+};
 export type Counts = Record<string, { "0": number; "1": number }>;
+
+export type StudyValue = number | string | null;
+export type DistributionBin = {
+  value?: string;
+  lower?: number;
+  upper?: number;
+  count: number;
+  by_group: Record<string, number>;
+};
+export type ProfileField = {
+  key: string;
+  name: string;
+  kind: "numeric" | "categorical";
+  role: "group" | "outcome" | "feature";
+  description?: string;
+  unit?: string;
+  levels?: Record<string, string>;
+  present: number;
+  missing: number;
+  distinct: number;
+  summary: { minimum: number; median: number; maximum: number } | null;
+  distribution: DistributionBin[];
+  groups: Record<string, { total: number; present: number; missing: number }>;
+};
+export type TabularProfile = {
+  row_count: number;
+  rows_with_missing: number;
+  first_records: Record<string, StudyValue>[];
+  fields: ProfileField[];
+};
+export type SurveySource = { id: string; url: string; sha256: string };
+export type HouseholdProvenance = {
+  source: SurveySource & { name: string; row_origin: "observed_survey" };
+  join: { keys: string[]; matched: number; total: number; missing: Record<string, number> };
+  fields: { key: string; name: string; description: string; source_field: string }[];
+  timing: string;
+};
+
+export type DatasetProfile = {
+  source: { name: string; version: string; url?: string; sha256?: string; profile_basis?: "local_audit" | "bundled_audit" };
+  row_origin: "simulated" | "observed_survey";
+  population: string;
+  outcome: string;
+  outcome_labels: { "0": string; "1": string };
+  group_field: string;
+  group_use: string;
+  counts: Counts;
+  quality: { unknown_group: number; unknown_outcome: number; excluded: number };
+  predictors: { name: string; description: string }[];
+  notes: string[];
+  weighted_rates?: Record<string, number | null>;
+  splits: { description: string; parts: { name: string; role: "fit" | "validation" | "test"; counts: Counts }[] } | null;
+  experiment_available: boolean;
+  eda?: TabularProfile | null;
+  household_context?: (HouseholdProvenance & { eda: TabularProfile }) | null;
+  household_context_error?: string | null;
+};
 
 export type Preview = {
   cells: Counts;
+  profile: DatasetProfile;
   methods: {
     recommended: string | null;
     reason: string;
@@ -31,7 +93,7 @@ export type Preview = {
 
 export type Overall = { average_precision: number | null; balanced_accuracy: number | null };
 export type Rates = { selection_rate: number | null; true_positive_rate: number | null; false_positive_rate: number | null };
-export type GroupMetrics = Rates & { rows: number; positives: number };
+export type GroupMetrics = Rates & { rows: number; positives: number; tp?: number };
 export type Gaps = {
   demographic_parity_difference: number | null;
   equal_opportunity_difference: number | null;
@@ -48,19 +110,24 @@ export type SimComparison = {
   support_warnings?: string[];
 };
 export type SimulationResults = { evaluation_origin: string; comparisons: SimComparison[] };
+export type ObservedComparison = {
+  method: string;
+  added_row_origin: string | null;
+  overall: Overall;
+  by_group: Record<string, GroupMetrics>;
+  by_attribute?: Record<"residence" | "wealth_quintile", Record<string, GroupMetrics>>;
+  signed_gaps_male_minus_female: Rates;
+};
 export type ObservedResults = {
   row_origin: string;
+  estimator: string;
   outcome: string;
   cohort: { prior_jhs_grades: number[]; counts: Counts };
-  protocol: { folds: number; target_positive_rate: number };
+  protocol: { folds: number; target_positive_rate: number; min_audit_cases?: number };
   interpretation: string[];
-  comparisons: {
-    method: string;
-    added_row_origin: string | null;
-    overall: Overall;
-    by_group: Record<string, GroupMetrics>;
-    signed_gaps_male_minus_female: Rates;
-  }[];
+  source?: SurveySource;
+  comparisons: ObservedComparison[];
+  household_context?: HouseholdProvenance & { comparisons: ObservedComparison[] };
 };
 export type Artifact = { filename: string; size: number; sha256: string };
 export type RunKind = "simulation" | "observed";
@@ -85,6 +152,8 @@ export type BackendContext = {
   baseline: SimulationResults;
   observed: ObservedResults | null;
   observed_run_enabled: boolean;
+  observed_household_enabled?: boolean;
+  models: ModelOption[];
   observed_ctgan_enabled?: boolean;
 };
 

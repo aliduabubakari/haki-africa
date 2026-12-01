@@ -1,0 +1,107 @@
+{
+  "audit_schema_version": 1,
+  "cohort_by_recorded_sex": {
+    "female": {
+      "attended": 745,
+      "descriptive_weighted_non_attendance_rate": 0.02860028628005652,
+      "eligible": 777,
+      "households_with_non_attendance": 32,
+      "known_outcomes_with_invalid_weights": 0,
+      "non_attendance": 32,
+      "unknown_attendance": 0
+    },
+    "male": {
+      "attended": 742,
+      "descriptive_weighted_non_attendance_rate": 0.01964740743072032,
+      "eligible": 765,
+      "households_with_non_attendance": 23,
+      "known_outcomes_with_invalid_weights": 0,
+      "non_attendance": 23,
+      "unknown_attendance": 0
+    },
+    "unknown": {
+      "attended": 0,
+      "descriptive_weighted_non_attendance_rate": null,
+      "eligible": 0,
+      "households_with_non_attendance": 0,
+      "known_outcomes_with_invalid_weights": 0,
+      "non_attendance": 0,
+      "unknown_attendance": 0
+    }
+  },
+  "cohort_codes": {
+    "ED15": 1,
+    "ED16A": 3,
+    "ED16B": [
+      1
+    ]
+  },
+  "diagnostic_household_split": {
+    "requested_test_fraction_of_households": 0.2,
+    "seed": 42,
+    "test_by_recorded_sex": {
+      "female": {
+        "attended": 145,
+        "descriptive_weighted_non_attendance_rate": 0.02592436476830412,
+        "eligible": 151,
+        "households_with_non_attendance": 6,
+        "known_outcomes_with_invalid_weights": 0,
+        "non_attendance": 6,
+        "unknown_attendance": 0
+      },
+      "male": {
+        "attended": 153,
+        "descriptive_weighted_non_attendance_rate": 0.015320935298840717,
+        "eligible": 160,
+        "households_with_non_attendance": 7,
+        "known_outcomes_with_invalid_weights": 0,
+        "non_attendance": 7,
+        "unknown_attendance": 0
+      },
+      "unknown": {
+        "attended": 0,
+        "descriptive_weighted_non_attendance_rate": null,
+        "eligible": 0,
+        "households_with_non_attendance": 0,
+        "known_outcomes_with_invalid_weights": 0,
+        "non_attendance": 0,
+        "unknown_attendance": 0
+      }
+    },
+    "test_households": 287,
+    "train_by_recorded_sex": {
+      "female": {
+        "attended": 600,
+        "descriptive_weighted_non_attendance_rate": 0.029261239865623675,
+        "eligible": 626,
+        "households_with_non_attendance": 26,
+        "known_outcomes_with_invalid_weights": 0,
+        "non_attendance": 26,
+        "unknown_attendance": 0
+      },
+      "male": {
+        "attended": 589,
+        "descriptive_weighted_non_attendance_rate": 0.020844270634859528,
+        "eligible": 605,
+        "households_with_non_attendance": 16,
+        "known_outcomes_with_invalid_weights": 0,
+        "non_attendance": 16,
+        "unknown_attendance": 0
+      },
+      "unknown": {
+        "attended": 0,
+        "descriptive_weighted_non_attendance_rate": null,
+        "eligible": 0,
+        "households_with_non_attendance": 0,
+        "known_outcomes_with_invalid_weights": 0,
+        "non_attendance": 0,
+        "unknown_attendance": 0
+      }
+    },
+    "train_households": 1148
+  },
+  "input_sha256": "6820d5549e3e04c2230490776742af138e730235a9db4858b232ebff18376787",
+  "outcome": "retrospective_school_non_attendance_by_survey_interview",
+  "row_origin": "observed_survey",
+  "source_id": "GHA_2017_MICS_v01_M"
+}

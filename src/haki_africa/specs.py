@@ -11,6 +11,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, JsonValue, model_validator
 
 from .methods import Mitigation, Objective
+from .models import Estimator
 
 
 Identifier = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]*$")]
@@ -127,7 +128,7 @@ class SeedRoles(Contract):
 
 
 class Comparison(Contract):
-    estimator: Literal["logistic_regression", "random_forest"]
+    estimator: Estimator
     mitigation: Mitigation
 
 

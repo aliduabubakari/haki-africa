@@ -10,6 +10,7 @@ import time
 import unittest
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
@@ -93,3 +94,71 @@ class BackendTests(unittest.TestCase):
                                check=True, cwd=Path(work))
                 self.assertEqual((replay / "out/model-results.json").read_bytes(), metrics)
                 self.assertEqual(client.get(f"/api/runs/{job_id}/artifacts/unknown").status_code, 404)
+
+    def test_clear_simulations_keeps_observed_and_active_runs(self):
+        with tempfile.TemporaryDirectory() as work:
+            state = Path(work)
+            source = state / "mics.sav"
+            source.write_bytes(b"survey source")
+            jobs = JobStore(state / "jobs.sqlite3")
+
+            simulated = jobs.submit("simulation", {})
+            claim = jobs.claim()
+            simulated_artifacts = state / "artifacts" / simulated / claim["token"]
+            simulated_artifacts.mkdir(parents=True)
+            (simulated_artifacts / "bundle.zip").write_bytes(b"simulated bundle")
+            jobs.finish(simulated, claim["token"], artifacts={
+                "bundle": {"key": f"{simulated}/{claim['token']}/bundle.zip"},
+            })
+            failed = jobs.submit("simulation", {})
+            claim = jobs.claim()
+            jobs.finish(failed, claim["token"], detail="test error")
+
+            observed = jobs.submit("observed", {})
+            claim = jobs.claim()
+            observed_artifacts = state / "artifacts" / observed / claim["token"]
+            observed_artifacts.mkdir(parents=True)
+            (observed_artifacts / "bundle.zip").write_bytes(b"observed bundle")
+            artifact = {"key": f"{observed}/{claim['token']}/bundle.zip", "filename": "bundle.zip",
+                        "size": len(b"observed bundle"), "media_type": "application/zip"}
+            jobs.finish(observed, claim["token"], artifacts={"bundle": artifact})
+
+            running = jobs.submit("simulation", {})
+            running_claim = jobs.claim()
+            queued = jobs.submit("simulation", {})
+            with TestClient(create_app(Settings(state, observed_source=source)), base_url="http://localhost") as client:
+                self.assertEqual(client.get("/api/runs").json()["clearable_simulations"], 2)
+                baseline = client.get("/api/context").json()["baseline"]
+                response = client.delete("/api/runs/simulated")
+                self.assertEqual(response.json(), {"cleared": 2, "pending_cleanup": 0, "active_simulations": 2})
+                self.assertEqual(client.get("/api/runs").json()["clearable_simulations"], 0)
+                self.assertEqual({row["id"] for row in client.get("/api/runs").json()["runs"]},
+                                 {observed, running, queued})
+                self.assertEqual(client.get(f"/api/runs/{simulated}").status_code, 404)
+                self.assertEqual(client.get(f"/api/runs/{simulated}/artifacts/bundle").status_code, 404)
+                self.assertFalse(simulated_artifacts.parent.exists())
+                self.assertEqual(client.get(f"/api/runs/{observed}/artifacts/bundle").content, b"observed bundle")
+                self.assertEqual(source.read_bytes(), b"survey source")
+                self.assertEqual(client.get("/api/context").json()["baseline"], baseline)
+                self.assertEqual(client.delete("/api/runs/simulated").json()["cleared"], 0)
+            self.assertTrue(jobs.finish(running, running_claim["token"]))
+
+    def test_clear_simulations_retries_after_storage_failure(self):
+        with tempfile.TemporaryDirectory() as work:
+            state = Path(work)
+            jobs = JobStore(state / "jobs.sqlite3")
+            simulated = jobs.submit("simulation", {})
+            claim = jobs.claim()
+            jobs.finish(simulated, claim["token"], detail="test failure")
+            settings = Settings(state)
+            with TestClient(create_app(settings), base_url="http://localhost") as client:
+                with patch("haki_africa.backend.storage.FilesystemStore.delete_run", side_effect=OSError("test")), \
+                     self.assertLogs("haki_africa.backend.api", level="ERROR"):
+                    response = client.delete("/api/runs/simulated")
+                self.assertEqual(response.json(), {"cleared": 0, "pending_cleanup": 1, "active_simulations": 0})
+                self.assertEqual(client.get("/api/runs").json()["runs"], [])
+                self.assertEqual(client.get(f"/api/runs/{simulated}").status_code, 404)
+            with TestClient(create_app(settings), base_url="http://localhost") as client:
+                self.assertEqual(client.get("/api/runs").json()["clearable_simulations"], 1)
+                self.assertEqual(client.delete("/api/runs/simulated").json()["cleared"], 1)
+                self.assertIsNone(jobs.get(simulated))

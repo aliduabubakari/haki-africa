@@ -1,0 +1,14 @@
+x-household: &household
+  environment:
+    HAKI_OBSERVED_HOUSEHOLD: /input/hh.${MICS_HOUSEHOLD_FORMAT:-${MICS_FORMAT:-sav}}
+  volumes:
+    - type: bind
+      source: ${MICS_HOUSEHOLD_FILE:?Set MICS_HOUSEHOLD_FILE to the companion household file}
+      target: /input/hh.${MICS_HOUSEHOLD_FORMAT:-${MICS_FORMAT:-sav}}
+      read_only: true
+      bind:
+        create_host_path: false
+
+services:
+  api: *household
+  worker: *household

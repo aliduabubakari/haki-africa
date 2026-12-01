@@ -4,6 +4,7 @@ from importlib.metadata import PackageNotFoundError, version
 
 from .runner import new_output, write_json
 from .methods import METHODS
+from .models import DEFAULT_ESTIMATOR
 from .replay import simulated_script
 
 
@@ -32,7 +33,7 @@ manifest["reference_fingerprints"]"""),
 for comparison in results["comparisons"]:
     overall = comparison["overall"]
     print(comparison["training_arm"], comparison["replicate"],
-          comparison["method"]["mitigation"],
+          comparison["method"]["estimator"], comparison["method"]["mitigation"],
           f"AP={overall['average_precision']:.3f}",
           f"balanced accuracy={overall['balanced_accuracy']:.3f}",
           comparison["fairness_differences"])"""),
@@ -83,16 +84,22 @@ for comparison in results["comparisons"]:
         )
 
 
-def observed_notebook(grades, methods, folds, seed, target, epochs, source_extension):
+def observed_notebook(grades, methods, folds, seed, target, epochs, source_extension, *,
+                      estimator=DEFAULT_ESTIMATOR, household_extension=None,
+                      source_sha256=None, household_sha256=None):
     """Create a notebook that can replay the observed benchmark with authorised local data."""
+    household_path = (f"Path('hh{household_extension}')  # Change this to the companion file."
+                      if household_extension else "None")
     cells = [
         {
             "id": "observed-intro", "cell_type": "markdown", "metadata": {},
             "source": (
                 "# Ghana MICS observed benchmark\n\n"
-                "Set the local household-member data path below. Install Haki Africa with the observed extra "
+                "Set the local MICS file paths below. Install Haki Africa with the observed extra "
                 "and the gan extra if CTGAN is selected. The notebook uses local files and writes aggregate "
-                "results. The data file is distributed separately by Ghana Statistical Service."
+                "results. Ghana Statistical Service distributes the survey files separately.\n\n"
+                + ("The paired comparison also needs the companion household file. Both feature sets use "
+                   "the same held-out survey clusters.\n" if household_extension else "")
             ),
         },
         {
@@ -102,10 +109,15 @@ def observed_notebook(grades, methods, folds, seed, target, epochs, source_exten
                 "from uuid import uuid4\n"
                 "from haki_africa.observed import run_observed\n\n"
                 f"source = Path('hl{source_extension}')  # Change this to your authorised local copy.\n"
+                f"household = {household_path}\n"
                 "destination = Path(f'observed-replay-{uuid4().hex[:8]}')\n"
                 f"report = run_observed(source, destination, grades={list(grades)!r}, methods={list(methods)!r}, "
-                f"folds={folds!r}, seed={seed!r}, target={target!r}, epochs={epochs!r})\n"
-                "{row['method']: row['overall'] for row in report['comparisons']}"
+                f"folds={folds!r}, seed={seed!r}, target={target!r}, epochs={epochs!r}, estimator={estimator!r},\n"
+                f"    household_source=household, source_sha256={source_sha256!r}, household_sha256={household_sha256!r})\n"
+                "comparison = {'Current inputs': report['comparisons']}\n"
+                "if 'household_context' in report:\n"
+                "    comparison['With household context'] = report['household_context']['comparisons']\n"
+                "{name: {row['method']: row['overall'] for row in rows} for name, rows in comparison.items()}"
             ),
         },
     ]

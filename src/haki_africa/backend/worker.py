@@ -7,10 +7,10 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Event, Thread
 
+from ..models import DEFAULT_ESTIMATOR
 from ..notebook import export_notebook
 from ..runner import run_experiment
 from ..specs import Experiment, Scenario
-from .config import file_digest
 from .jobs import LEASE_SECONDS, JobStore
 from .storage import make_store, publish
 
@@ -43,15 +43,18 @@ def _process(settings, job, work):
         from ..observed import METHODS, run_observed
 
         source = settings.observed_source
-        if source is None or file_digest(source) != payload["source_sha256"]:
-            raise ValueError("The configured local MICS file differs from the submitted run.")
-        report = run_observed(
+        if source is None:
+            raise ValueError("Configure the local MICS household-member file to replay this run.")
+        household = settings.observed_household if payload.get("household_context") else None
+        if payload.get("household_context") and household is None:
+            raise ValueError("Configure the companion MICS household file to replay this run.")
+        run_observed(
             source, destination, grades=(1,) if payload["cohort"] == "jhs1" else (1, 2),
             methods=METHODS if payload["ctgan"] else METHODS[:-1],
-            target=payload["target_percent"] / 100, epochs=60,
+            target=payload["target_percent"] / 100, epochs=60, estimator=payload.get("estimator", DEFAULT_ESTIMATOR),
+            household_source=household, source_sha256=payload["source_sha256"],
+            household_sha256=payload.get("household_sha256"),
         )
-        if report["source"]["sha256"] != payload["source_sha256"]:
-            raise ValueError("The local MICS file changed during the run.")
         artifacts = {"metrics": destination / "observed-results.json",
                      "notebook": destination / "observed-experiment.ipynb",
                      "script": destination / "replay.py"}

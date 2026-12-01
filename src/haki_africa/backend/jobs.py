@@ -113,6 +113,35 @@ class JobStore:
         with self.connect() as db:
             rows = db.execute("""
                 SELECT id,kind,status,attempts,created,updated,detail FROM jobs
+                WHERE status != 'deleting'
                 ORDER BY created DESC, id DESC LIMIT ? OFFSET ?
             """, (limit, offset)).fetchall()
         return [dict(row) for row in rows]
+
+    def clearable_simulations(self):
+        with self.connect() as db:
+            return db.execute("""
+                SELECT COUNT(*) FROM jobs
+                WHERE kind='simulation' AND status IN ('complete','failed','deleting')
+            """).fetchone()[0]
+
+    def begin_simulation_cleanup(self):
+        """Hide finished simulations until their artifact cleanup is confirmed."""
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            db.execute("""
+                UPDATE jobs SET status='deleting'
+                WHERE kind='simulation' AND status IN ('complete','failed')
+            """)
+            ids = db.execute("SELECT id FROM jobs WHERE kind='simulation' AND status='deleting'").fetchall()
+            active = db.execute("""
+                SELECT COUNT(*) FROM jobs
+                WHERE kind='simulation' AND status IN ('queued','running')
+            """).fetchone()[0]
+        return [row["id"] for row in ids], active
+
+    def finish_simulation_cleanup(self, job_id):
+        with self.connect() as db:
+            return db.execute("""
+                DELETE FROM jobs WHERE id=? AND kind='simulation' AND status='deleting'
+            """, (job_id,)).rowcount

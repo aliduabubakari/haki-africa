@@ -1,17 +1,20 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { errorMessage, post, type Preview, type SimulationDesign } from "../lib/api";
-import { guidedCohorts, guidedMethod, guidedQuestion } from "../lib/guided-example";
+import { guidedCohorts, guidedMethod, guidedQuestion, type GuidedCohort } from "../lib/guided-example";
 import { CohortPreview } from "./simulation";
 
 const steps = ["Question", "Training data", "Review and run"] as const;
 type Step = 0 | 1 | 2;
-type Cohort = keyof typeof guidedCohorts;
+type Cohort = GuidedCohort;
 
-export function Guided({ onRun, submitting }: { onRun: (design: SimulationDesign) => void; submitting: boolean }) {
-  const [step, setStep] = useState<Step>(0);
-  const [cohort, setCohort] = useState<Cohort>("different");
+export function Guided({ onRun, submitting, initialCohort, startWithData }: {
+  onRun: (design: SimulationDesign) => void; submitting: boolean; initialCohort: Cohort; startWithData: boolean;
+}) {
+  const [step, setStep] = useState<Step>(startWithData ? 1 : 0);
+  const [cohort, setCohort] = useState<Cohort>(initialCohort);
   const [response, setResponse] = useState<{ cohort: Cohort; preview?: Preview; error?: string }>();
   const [retry, setRetry] = useState(0);
   const title = useRef<HTMLHeadingElement>(null);
@@ -49,7 +52,7 @@ export function Guided({ onRun, submitting }: { onRun: (design: SimulationDesign
         <div className="panel-heading">
           <h2 tabIndex={-1} ref={title}>{step === 0 ? guidedQuestion : step === 1 ? "Choose the starting mix" : "Review what you’ll compare"}</h2>
           {step === 0 && <p>In this example, a model flags simulated Ghanaian junior high students who might need help staying in school.</p>}
-          {step === 1 && <p>Choose the share in each group who had yet to continue to the next school year at follow-up.</p>}
+          {step === 1 && <p>Choose what percentage of students in each group did not continue in school by the check-in next school year.</p>}
           {step === 2 && <p>Both methods use the same training data and are checked on the same separate test group.</p>}
         </div>
         <div className="panel-body">
@@ -58,7 +61,7 @@ export function Guided({ onRun, submitting }: { onRun: (design: SimulationDesign
             <p>Look only at students who did not continue. If the model flagged a much smaller share in one group, it may have missed more students in that group.</p>
             <p className="hint">Comparing those flagging rates is called <strong>equality of opportunity</strong>.</p>
           </>}
-          {step === 1 && <fieldset className="cohort-choices">
+          {step === 1 && <><fieldset className="cohort-choices">
             <legend>Training data preset</legend>
             {(Object.entries(guidedCohorts) as [Cohort, typeof guidedCohorts[Cohort]][]).map(([id, option]) => (
               <label className="cohort-choice" key={id}>
@@ -66,7 +69,9 @@ export function Guided({ onRun, submitting }: { onRun: (design: SimulationDesign
                 <span><strong>{option.title}</strong><small>{option.design.female_rate}% did not continue in the female group, {option.design.male_rate}% in the male group.</small></span>
               </label>
             ))}
-          </fieldset>}
+          </fieldset>
+            <p className="hint"><Link href={`/explore?dataset=${cohort}`}>Explore this example dataset</Link></p>
+          </>}
           {step === 2 && <dl className="guide-plan">
             <div><dt>Without an adjustment</dt><dd>A logistic regression model flags students using one cutoff for both groups.</dd></div>
             <div><dt>With the adjustment</dt><dd>The model can use different cutoffs by recorded sex to try to find a similar share of students who did not continue in each group.</dd></div>

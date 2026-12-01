@@ -358,3 +358,58 @@ tbody small { display: block; color: var(--secondary); font-size: 12px; margin-t
   .home-hero h1 { font-size: clamp(39px, 10vw, 62px); text-wrap: wrap; }
   .home-paths { grid-template-columns: 1fr; gap: 10px; }
 }
+
+.profile-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 18px; margin-bottom: 20px; }
+.profile-toolbar .field { width: min(100%, 370px); }
+.profile-toolbar .button { min-height: 42px; }
+.profile-about, .profile-plan { margin-top: 15px; }
+.profile-about .hint, .profile-notes { margin-top: 8px; }
+.profile-bars, .profile-notes { padding-left: 0; list-style: none; }
+.profile-bars { display: grid; gap: 13px; margin: 10px 0 0; }
+.profile-bars small, .profile-notes { color: var(--secondary); font-size: 13px; line-height: 1.5; }
+.profile-notes { display: grid; gap: 6px; margin-bottom: 0; }
+.profile-figure { margin-top: 15px; }
+.profile-chart .split { flex-wrap: wrap; }
+.profile-details { align-items: stretch; }
+.profile-quality { margin: 13px 0; }
+.profile-quality div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.profile-quality dd { margin: 0; font-weight: 650; }
+.profile-input-title { margin: 18px 0 10px; font-size: 15px; }
+.source-fingerprints code { overflow-wrap: anywhere; }
+.household-setup { margin-top: 16px; }
+.household-setup .check { margin-bottom: 4px; }
+.household-setup .hint { margin: 0 0 16px; }
+.observed-audit { display: grid; gap: 12px; margin: 20px 0; }
+.observed-audit > .panel-heading { padding: 0 0 12px; }
+.observed-audit .table-scroll { margin-top: 0; }
+
+.profile-sections button {
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 8px 1px 9px;
+  color: var(--secondary);
+  font-weight: 550;
+  font-size: 14px;
+}
+.profile-sections button[aria-pressed="true"] { border-color: var(--dark); color: var(--ink); font-weight: 700; }
+.profile-records thead th { white-space: normal; }
+.profile-records thead small { display: block; margin-top: 3px; color: var(--secondary); font-size: 11px; font-weight: 500; }
+.missing-value { color: var(--secondary); font-style: italic; }
+.eda-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 12px; margin: 15px 0; }
+.eda-summary div { padding: 11px 13px; background: var(--canvas); border-radius: 7px; }
+.eda-summary dt { color: var(--secondary); font-size: 13px; }
+.eda-summary dd { margin: 5px 0 0; font-size: 19px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.eda-summary dd small { font-size: 13px; font-weight: 500; }
+.profile-feature-heading { flex-wrap: wrap; }
+.profile-feature-heading .field { width: min(100%, 290px); }
+.feature-bars li { border-top: 1px solid var(--line); padding-top: 8px; }
+.feature-bin-label { font-size: 14px; }
+.feature-bar { margin-top: 5px; }
+
+.model-select .hint { margin-top: 6px; }
+
+.history-heading, .history-actions { flex-wrap: wrap; }
+.history-actions { display: flex; gap: 8px; }
+#clear-simulations h3 { margin: 0 0 5px; font-size: 15px; }
+#clear-simulations .history-actions { margin-top: 12px; }

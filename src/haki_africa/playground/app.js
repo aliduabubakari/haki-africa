@@ -19,6 +19,7 @@ const number = value => value.toLocaleString("en");
 let matchingRequest = 0;
 let active = false;
 let observedEnabled = false;
+let modelLabels = {};
 
 function view(name) {
   for (const item of ["design", "results", "observed"]) byId(item).hidden = item !== name;
@@ -181,7 +182,7 @@ function showObserved(result) {
   const c = result.cohort.counts;
   const total = Object.values(c).reduce((n, group) => n + group["0"] + group["1"], 0);
   byId("observed-note").textContent =
-    `${number(total)} survey records · ${c.male["1"]} male and ${c.female["1"]} female non-attendance outcomes · ${result.protocol.folds} survey-cluster folds. Group gaps are exploratory at these counts.`;
+    `${modelLabels[result.estimator] ?? "Logistic regression"} · ${number(total)} survey records · ${c.male["1"]} male and ${c.female["1"]} female non-attendance outcomes · ${result.protocol.folds} survey-cluster folds. Group gaps are exploratory at these counts.`;
   comparisonTable(byId("observed-table"), result.comparisons.map(row => [
     methods[row.method], score(row.overall.average_precision), percent(row.overall.balanced_accuracy),
     gap(row.signed_gaps_male_minus_female.true_positive_rate),
@@ -218,6 +219,7 @@ byId("observed-form").addEventListener("submit", async event => {
   try {
     const run = await api("/api/observed-runs", {
       cohort: byId("observed-cohort").value,
+      estimator: byId("observed-estimator").value,
       target_percent: byId("observed-target").valueAsNumber,
       ctgan: byId("include-ctgan").checked,
     });
@@ -242,7 +244,7 @@ form.addEventListener("submit", async event => {
     const run = await api("/api/runs", design());
     const status = await waitForRun(run.id);
     comparisonTable(byId("current-table"), status.results.comparisons.map(row => [
-      methods[row.method.mitigation], score(row.overall.average_precision),
+      `${modelLabels[row.method.estimator] ?? row.method.estimator} · ${methods[row.method.mitigation]}`, score(row.overall.average_precision),
       percent(row.overall.balanced_accuracy),
       percent(row.fairness_differences.demographic_parity_difference),
       percent(row.fairness_differences.equal_opportunity_difference),
@@ -267,6 +269,13 @@ form.addEventListener("submit", async event => {
 });
 
 api("/api/context").then(data => {
+  modelLabels = Object.fromEntries(data.models.map(model => [model.id, model.label]));
+  for (const id of ["estimator", "observed-estimator"]) {
+    const select = byId(id);
+    const previous = select.value;
+    select.replaceChildren(...data.models.map(model => new Option(model.label, model.id, model.id === "logistic_regression")));
+    if (modelLabels[previous]) select.value = previous;
+  }
   baselineTable(data.baseline);
   observedEnabled = data.observed_run_enabled;
   byId("observed-form").hidden = !observedEnabled;

@@ -1,9 +1,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-type Section = "home" | "playground" | "history";
+type Section = "home" | "explore" | "playground" | "history";
 const links = [
   { href: "/", name: "Home", id: "home" },
+  { href: "/explore", name: "Explore data", id: "explore" },
   { href: "/playground", name: "Playground", id: "playground" },
   { href: "/playground?view=history", name: "Run history", id: "history" },
 ] as const;

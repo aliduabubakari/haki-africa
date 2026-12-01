@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { errorMessage, post, type BackendContext, type Preview, type SimulationDesign } from "../lib/api";
 import { count, percent } from "./results";
+import { ModelSelect } from "./model-select";
 
 type Draft = Omit<SimulationDesign, "rows" | "female_share" | "female_rate" | "male_rate"> & {
   rows: string; female_share: string; female_rate: string; male_rate: string;
@@ -142,11 +143,7 @@ export function Simulation({ step, context, submitting, onStep, onRun }: {
           <div className="panel-heading"><h2>Model and fairness methods</h2><p>Compare mitigation methods on the same held-out synthetic cohort.</p></div>
           <div className="panel-body">
             <div className="field-grid">
-              <label className="field">Model
-                <select value={draft.estimator} onChange={event => setDraft({ ...draft, estimator: event.target.value })}>
-                  <option value="logistic_regression">Logistic regression</option><option value="random_forest">Random forest</option>
-                </select>
-              </label>
+              <ModelSelect models={context?.models ?? []} value={draft.estimator} onChange={estimator => setDraft({ ...draft, estimator })} />
               <label className="field">Fairness objective
                 <select value={draft.fairness_objective} onChange={event => setDraft({ ...draft, fairness_objective: event.target.value })}>
                   <option value="explore">Explore trade-offs</option><option value="demographic_parity">Demographic parity</option>

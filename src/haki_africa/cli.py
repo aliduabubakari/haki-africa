@@ -7,6 +7,7 @@ from .evaluation import check_evaluation_support
 from .methods import advise_methods
 from .notebook import export_notebook
 from .runner import run_experiment
+from .models import DEFAULT_ESTIMATOR, ESTIMATORS
 from .specs import Experiment, Scenario, load_design
 
 
@@ -29,7 +30,9 @@ def main(argv=None):
     add_design(export.add_subparsers(dest="kind", required=True).add_parser("notebook"), output=True)
 
     observe = commands.add_parser("observe", help="Evaluate local Ghana MICS data by survey cluster")
+    observe.add_argument("--estimator", choices=ESTIMATORS, default=DEFAULT_ESTIMATOR)
     observe.add_argument("source", help="Local Ghana MICS household-member .sav or .dta")
+    observe.add_argument("--household", help="Companion local MICS household file for a paired comparison")
     observe.add_argument("--output", required=True)
     observe.add_argument("--method", action="append",
                          choices=("observed", "reweighted", "resampling", "copula", "ctgan"))
@@ -46,6 +49,7 @@ def main(argv=None):
         backend.add_argument("--output", "--state-dir", dest="state_dir",
                              help="State directory (HAKI_STATE_DIR or runs/playground)")
         backend.add_argument("--observed-source", help="Optional authorised local MICS household-member file")
+        backend.add_argument("--observed-household", help="Optional companion local MICS household file")
         if name != "worker":
             backend.add_argument("--port", type=int, default=8765)
             backend.add_argument("--host", default="127.0.0.1")
@@ -65,7 +69,8 @@ def main(argv=None):
 
             run_observed(args.source, args.output, grades=sorted(set(args.grades)),
                          methods=args.method or METHODS[:-1], folds=args.folds,
-                         target=args.target_rate, epochs=args.ctgan_epochs)
+                         target=args.target_rate, epochs=args.ctgan_epochs, estimator=args.estimator,
+                         household_source=args.household)
             return
         if args.command == "init-bucket":
             from .backend.config import Settings
@@ -80,7 +85,7 @@ def main(argv=None):
 
             settings = Settings.from_env(
                 state=args.state_dir, observed_report=getattr(args, "observed_results", None),
-                observed_source=args.observed_source,
+                observed_source=args.observed_source, observed_household=args.observed_household,
             )
             if args.command == "worker":
                 from .backend.worker import run_worker

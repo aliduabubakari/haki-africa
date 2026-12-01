@@ -1,8 +1,9 @@
 "use client";
 
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
+import { HouseholdSource } from "./household-source";
 import { ResultExplanation } from "./result-explanation";
-import type { Gaps, GroupMetrics, ObservedResults, Overall, Rates, Run, SimComparison, SimulationResults } from "../lib/api";
+import type { Gaps, GroupMetrics, ObservedComparison, ObservedResults, Overall, Rates, Run, SimComparison, SimulationResults } from "../lib/api";
 
 const labels: Record<string, string> = {
   none: "Unmitigated baseline",
@@ -13,6 +14,8 @@ const labels: Record<string, string> = {
   post_equalized_odds: "Equalized odds",
   logistic_regression: "Logistic regression",
   random_forest: "Random forest",
+  decision_tree: "Decision tree",
+  gradient_boosting: "Gradient boosting",
   mics_counts_as_reference: "MICS reference counts",
   hypothetical_higher_prevalence: "Higher prevalence",
   observed: "Observed only",
@@ -160,19 +163,121 @@ export function Baseline({ results }: { results: SimulationResults }) {
   );
 }
 
+const observedAudits = {
+  recorded_sex: "Recorded sex",
+  residence: "Area of residence",
+  wealth_quintile: "Household wealth quintile",
+} as const;
+type ObservedAudit = keyof typeof observedAudits;
+const observedGroupOrder: Record<ObservedAudit, string[]> = {
+  recorded_sex: ["female", "male"],
+  residence: ["Urban", "Rural"],
+  wealth_quintile: ["Poorest", "Second", "Middle", "Fourth", "Richest"],
+};
+
+function opportunityGap(groups: Record<string, GroupMetrics>, minCases: number) {
+  const rates = Object.entries(groups).flatMap(([group, metrics]) =>
+    group !== "Unknown" && metrics.positives >= minCases && metrics.true_positive_rate !== null
+      ? [metrics.true_positive_rate] : []);
+  return rates.length >= 2 ? Math.max(...rates) - Math.min(...rates) : null;
+}
+
+function ObservedAuditPanel({ results }: { results: ObservedResults }) {
+  const [method, setMethod] = useState(results.comparisons[0]?.method ?? "observed");
+  const [audit, setAudit] = useState<ObservedAudit>("recorded_sex");
+  const current = results.comparisons.find(row => row.method === method);
+  const context = results.household_context;
+  const enriched = context?.comparisons.find(row => row.method === method);
+  const minCases = results.protocol.min_audit_cases ?? 5;
+  if (!current) return null;
+
+  const groups = (row: ObservedComparison) => audit === "recorded_sex" ? row.by_group : row.by_attribute?.[audit] ?? {};
+  const baseGroups = groups(current);
+  const ordered = observedGroupOrder[audit];
+  const groupNames = [...ordered.filter(group => group in baseGroups), ...Object.keys(baseGroups).filter(group => !ordered.includes(group))];
+  const inputs = [
+    { name: "Current", groups: baseGroups },
+    ...(enriched ? [{ name: "With context", groups: groups(enriched) }] : []),
+  ];
+  const found = (row: ObservedComparison) => Object.values(row.by_group).reduce((sum, group) => sum + (group.tp ?? 0), 0);
+  const cases = Object.values(current.by_group).reduce((sum, group) => sum + group.positives, 0);
+
+  return <section className="observed-audit">
+    <div className="panel-heading">
+      <h3>{enriched ? "What changed with household context?" : "Compare results across groups"}</h3>
+      {enriched && <p>Both models used the same students, training method, and held-out survey groups.</p>}
+    </div>
+    <div className="field-grid">
+      <label className="field">Training method
+        <select value={method} onChange={event => setMethod(event.target.value)}>
+          {results.comparisons.map(row => <option key={row.method} value={row.method}>{label(row.method)}</option>)}
+        </select>
+      </label>
+      <label className="field">Compare results by
+        <select value={audit} onChange={event => setAudit(event.target.value as ObservedAudit)}>
+          {(Object.entries(observedAudits) as [ObservedAudit, string][]).filter(([id]) => id === "recorded_sex" || current.by_attribute?.[id])
+            .map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+        </select>
+      </label>
+    </div>
+    {context && enriched && <>
+      <div className="table-scroll" tabIndex={0} role="region" aria-label="Model results by feature set">
+        <table>
+          <thead><tr><th scope="col">Measure</th><th scope="col">Current inputs</th><th scope="col">With household context</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Non-attenders flagged</th><td>{count(found(current))} of {count(cases)}</td><td>{count(found(enriched))} of {count(cases)}</td></tr>
+            <tr><th scope="row">Balanced accuracy</th><td>{percent(current.overall.balanced_accuracy)}</td><td>{percent(enriched.overall.balanced_accuracy)}</td></tr>
+            <tr><th scope="row">Average precision</th><td>{score(current.overall.average_precision)}</td><td>{score(enriched.overall.average_precision)}</td></tr>
+            <tr><th scope="row">Largest gap in non-attenders flagged<small>By {observedAudits[audit].toLowerCase()}</small></th>
+              <td>{points(opportunityGap(baseGroups, minCases))}</td><td>{points(opportunityGap(groups(enriched), minCases))}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p className="hint">The gap compares the highest and lowest share of non-attenders flagged across groups with at least {minCases} cases. Check the rates below to see how each group fared.</p>
+    </>}
+    <div className="table-scroll" tabIndex={0} role="region" aria-label={`Results by ${observedAudits[audit].toLowerCase()}`}>
+      <table>
+        <thead><tr><th scope="col">Group</th>{enriched && <th scope="col">Inputs</th>}
+          <th scope="col">Survey records</th><th scope="col">Non-attendance cases</th>
+          <th scope="col">Non-attenders flagged</th><th scope="col">False-alarm rate</th><th scope="col">Overall flag rate</th></tr></thead>
+        <tbody>{groupNames.map(group => (
+          <Fragment key={group}>
+            {inputs.map(({ name, groups }) => {
+              const stats = groups[group];
+              return <tr key={name}>
+                <th scope="row" className="capitalize">{group}</th>{enriched && <td>{name}</td>}
+                <td>{count(stats.rows)}</td><td>{count(stats.positives)}</td>
+                <td>{stats.positives < minCases ? "Too few cases" : percent(stats.true_positive_rate)}</td>
+                <td>{stats.rows - stats.positives < minCases ? "Too few cases" : percent(stats.false_positive_rate)}</td>
+                <td>{stats.rows < minCases ? "Too few cases" : percent(stats.selection_rate)}</td>
+              </tr>;
+            })}
+          </Fragment>
+        ))}</tbody>
+      </table>
+    </div>
+    <p className="hint">The false-alarm rate is the share flagged among students who had attended. Rates based on fewer than {minCases} students with the relevant outcome are marked “Too few cases.” Small groups can still produce unstable rates.</p>
+    {context && <HouseholdSource context={context} member={results.source} />}
+  </section>;
+}
+
 export function ObservedTable({ results }: { results: ObservedResults }) {
   const baseline = results.comparisons.find(row => row.method === "observed");
   const toMethod = (row: ObservedResults["comparisons"][number]) => ({
     id: row.method, name: label(row.method), accuracy: row.overall.balanced_accuracy, groups: row.by_group,
   });
+  const explanation = baseline && <ResultExplanation kind="observed" baseline={toMethod(baseline)}
+    alternatives={results.comparisons.filter(row => row.method !== "observed").map(toMethod)} />;
   const positives = Object.values(results.cohort.counts).reduce((sum, group) => sum + group["1"], 0);
   return (
     <>
+      <p className="reference-note">Model · {label(results.estimator ?? "logistic_regression")}</p>
       <p className="callout">The survey recorded {count(positives)} cases of non-attendance in this cohort. Each student was tested once, in a group kept apart from model training.</p>
-      {baseline && <ResultExplanation kind="observed" baseline={toMethod(baseline)}
-        alternatives={results.comparisons.filter(row => row.method !== "observed").map(toMethod)} />}
+      {results.comparisons.some(row => row.by_attribute) && <ObservedAuditPanel results={results} />}
+      {!results.household_context && explanation}
       <details className="details technical-details">
-        <summary>See all metrics and group counts</summary>
+        <summary>{results.household_context ? "Current-input results by training method" : "See all metrics and group counts"}</summary>
+        {results.household_context && explanation}
         <p>{results.outcome}. Evaluation used {results.protocol.folds} sets of held-out survey clusters.</p>
         <ul className="cohort-counts">
           {Object.entries(results.cohort.counts).map(([group, values]) => (
@@ -205,7 +310,8 @@ export function Downloads({ run }: { run: Extract<Run, { status: "complete" }> }
       <div className="panel-heading"><h2>Downloads</h2>
         <p>{run.kind === "simulation"
           ? "The notebook bundle includes the replay script and settings for offline use."
-          : "Replay uses your authorised local MICS file."}</p>
+          : run.results.household_context ? "Replay uses your authorised local MICS household-member and household files."
+            : "Replay uses your authorised local MICS file."}</p>
       </div>
       <ul className="download-list">{ordered.map(kind => {
         const name = (artifacts as NonNullable<typeof run.artifacts>)[kind]?.filename;
