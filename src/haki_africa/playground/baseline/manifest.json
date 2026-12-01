@@ -1,0 +1,75 @@
+{
+  "artifacts": {
+    "datasets/reference_test.csv": "caa18ae254ae8e79612582977ff32a94adf3d4846a738685e22ef8c447e16ca4",
+    "datasets/reference_validation.csv": "d006164dd6a34801f0e924626a1aca87116c63bea5e35b2424098839dda323d3",
+    "datasets/train_hypothetical_higher_prevalence_1.csv": "7161ec994d50e96bde64193e1fda13137911d15efab45723b9dedc18dce50851",
+    "datasets/train_hypothetical_higher_prevalence_2.csv": "00dd729ce9b4f69285ac297ffaccb4703d60774386309d36de94ea20808b304d",
+    "datasets/train_hypothetical_higher_prevalence_3.csv": "fad0cc38b60281c8126a5231a05c2bb070360fe9096a38bfa231d7a82ba728ba",
+    "datasets/train_mics_counts_as_reference_1.csv": "581f077fcb18aec2770baf968ef157e0d4d36c945f6e13d6ff3043416877d27c",
+    "datasets/train_mics_counts_as_reference_2.csv": "f91038517db50813e3035db23b112957792dcdb2f42cb4a794f67d67c6762782",
+    "datasets/train_mics_counts_as_reference_3.csv": "42e51cde79dc1d856a3990b0c9beef919af6514747bdcd6e6eb78687aae313cf",
+    "experiment.json": "b243a3f803c9a378d14a12df87788409bd16a50bf1537e7e17d706255c36826b",
+    "generation-report.json": "080d5cb6458f661bacbd1aed17e1888a07d9d2b8953246df620732c592235fdc",
+    "model-results.json": "762ecc43fd6ee8c3201200e3a92b030ba15e13a5acd405487cbae0d3a82726e8",
+    "scenario.json": "15afc22ef1d2e3974b9608a8c1268f595bedefb14c0260860cbd7fc7ee0412a0"
+  },
+  "environment": {
+    "haki_africa": "0.1.0",
+    "packages": {
+      "numpy": "2.5.5",
+      "pydantic": "2.14.4",
+      "scikit-learn": "1.9.1",
+      "scipy": "1.18.1"
+    },
+    "platform": "macOS-15.6.1-arm64-arm-64bit",
+    "python": "3.12.3"
+  },
+  "execution": "run",
+  "experiment_fingerprint": "0348ccfc9f9d031180a4ad260d290fe0e6af90cf4ede847308bf6b6e8638bd36",
+  "reference_fingerprints": {
+    "test": "e9876a2e0631c3c1d29110580ce187aad50c3276c90bd1c2fd4ad3155c8f0ad6",
+    "validation": "a02211a9d5dbae85fc2fe8d72663cdbf8790bdcf66bf3ecd5afadf530daa5289"
+  },
+  "reference_statistics": [
+    {
+      "applies_to": [
+        "training_arms.mics_counts_as_reference",
+        "reference_cohorts.validation",
+        "reference_cohorts.test"
+      ],
+      "description": "Unweighted Ghana MICS 2017/18 household-member counts for prior-year JHS 1 by recorded sex and attendance status at interview.",
+      "limitation": "The reference test uses four times the counts to preserve proportions in a larger simulated cohort. The observed label is retrospective non-attendance by interview. All rows and predictor distributions are simulated, and the hypothetical training arm uses different counts.",
+      "source_id": "GHA_2017_MICS_v01_M",
+      "source_kind": "observed_survey_aggregate",
+      "source_url": "https://microdata.statsghana.gov.gh/index.php/catalog/111",
+      "value": {
+        "female": {
+          "0": 745,
+          "1": 32
+        },
+        "male": {
+          "0": 742,
+          "1": 23
+        }
+      }
+    }
+  ],
+  "row_origin": "simulated",
+  "scenario": {
+    "fingerprint": "e1ff1818ece3242031c1f90289c940bfa8cf0997aed1133094cfbf4208adcc02",
+    "id": "gh-jhs-continuation-illustrative",
+    "version": "0.1.0"
+  },
+  "scenario_evidence_level": "illustrative",
+  "schema_version": 1,
+  "seed_roles": {
+    "estimator": 301,
+    "paired_training_replicates": [
+      201,
+      202,
+      203
+    ],
+    "reference_test": 102,
+    "reference_validation": 101
+  }
+}

@@ -42,10 +42,8 @@ Keep configuration and recorded results in JSON. Use CSV initially for generated
 
 Use targeted checks wherever a failure would invalidate the experiment. Verify exact cell counts, deterministic draws for a fixed environment, invariant holdout fingerprints when training changes, rejection of impossible requests, metric direction, and missing results for rates with zero denominators. Include a held-out fixture that exposes fitting or preprocessing leakage. Keep a small complete run in CI.
 
-## Add the playground backend after the CLI
+## Standalone backend
 
-Use FastAPI as a thin service for scenario lookup and spec preview, run submission and status, and artifact retrieval. A valid submission returns a run ID with HTTP `202`. Put CPU-bound execution in a separate worker process. Persist run states and use bounded retries for interrupted jobs. Write completed outputs to temporary storage and publish them with a final manifest so a retry cannot expose a partial result. [FastAPI guidance on background computation](https://fastapi.tiangolo.com/tutorial/background-tasks/#caveat).
+The `haki_africa.backend` package implements the request contracts, SQLite job store, artifact adapters, and worker. The API accepts validated specs and returns HTTP `202` with a persisted run ID. The worker claims each job for a bounded time and stores checksummed artifacts before marking it complete. The [deployment guide](deployment.md) describes the runtime and Docker setup.
 
-Start the hosted pilot with one web service, one worker and one durable job store. Pick the job queue once hosting and restart requirements are known. Use a database for run state and an artifact store when the worker and API need to share files across machines. Check run ownership on status, result, and export endpoints if the pilot serves multiple users. Begin with curated scenario IDs and bounded row counts.
-
-Use the same result contract to ground optional LLM guidance. The LLM proposes changes and interprets aggregate evidence. The validator checks each proposal and the engine executes the accepted spec. Reports, exports and calculations run with the LLM disabled. See the [offline export and guidance design](export-and-guidance.md).
+The CLI and notebooks can still call the experiment engine directly. The Playground can use the same API with an embedded worker for local development or a separate worker in Docker. Existing pre-v0.4 run URLs keep working when their original output directory remains the configured state directory.

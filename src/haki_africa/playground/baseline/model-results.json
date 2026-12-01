@@ -1,0 +1,834 @@
+{
+  "comparisons": [
+    {
+      "by_group": {
+        "female": {
+          "false_negative_rate": 0.15625,
+          "false_positive_rate": 0.12986577181208053,
+          "fn": 20,
+          "fp": 387,
+          "negatives": 2980,
+          "positives": 128,
+          "precision": 0.21818181818181817,
+          "rows": 3108,
+          "selection_rate": 0.15926640926640925,
+          "tn": 2593,
+          "tp": 108,
+          "true_positive_rate": 0.84375
+        },
+        "male": {
+          "false_negative_rate": 0.22826086956521738,
+          "false_positive_rate": 0.12028301886792453,
+          "fn": 21,
+          "fp": 357,
+          "negatives": 2968,
+          "positives": 92,
+          "precision": 0.1658878504672897,
+          "rows": 3060,
+          "selection_rate": 0.13986928104575164,
+          "tn": 2611,
+          "tp": 71,
+          "true_positive_rate": 0.7717391304347826
+        }
+      },
+      "method": {
+        "estimator": "logistic_regression",
+        "mitigation": "none"
+      },
+      "overall": {
+        "average_precision": 0.5801155165852163,
+        "balanced_accuracy": 0.8442761508834138,
+        "false_negative_rate": 0.18636363636363637,
+        "false_positive_rate": 0.12508406186953597,
+        "fn": 41,
+        "fp": 744,
+        "negatives": 5948,
+        "positive_prevalence": 0.035667963683527884,
+        "positives": 220,
+        "precision": 0.19393282773564463,
+        "rows": 6168,
+        "selection_rate": 0.14964332036316472,
+        "tn": 5204,
+        "tp": 179,
+        "true_positive_rate": 0.8136363636363636
+      },
+      "replicate": 1,
+      "signed_gaps": {
+        "male": {
+          "false_positive_rate": -0.009582752944156003,
+          "selection_rate": -0.019397128220657617,
+          "true_positive_rate": -0.0720108695652174
+        }
+      },
+      "signed_gaps_reference_group": "female",
+      "support_warnings": [],
+      "test_fingerprint": "e9876a2e0631c3c1d29110580ce187aad50c3276c90bd1c2fd4ad3155c8f0ad6",
+      "threshold": 0.13249734149989945,
+      "threshold_policy": "max_balanced_accuracy",
+      "training_arm": "hypothetical_higher_prevalence",
+      "training_cohort": "train_hypothetical_higher_prevalence_1",
+      "undefined_rate_reason": "null indicates no cases in that rate's denominator"
+    },
+    {
+      "by_group": {
+        "female": {
+          "false_negative_rate": 0.15625,
+          "false_positive_rate": 0.12986577181208053,
+          "fn": 20,
+          "fp": 387,
+          "negatives": 2980,
+          "positives": 128,
+          "precision": 0.21818181818181817,
+          "rows": 3108,
+          "selection_rate": 0.15926640926640925,
+          "tn": 2593,
+          "tp": 108,
+          "true_positive_rate": 0.84375
+        },
+        "male": {
+          "false_negative_rate": 0.22826086956521738,
+          "false_positive_rate": 0.12028301886792453,
+          "fn": 21,
+          "fp": 357,
+          "negatives": 2968,
+          "positives": 92,
+          "precision": 0.1658878504672897,
+          "rows": 3060,
+          "selection_rate": 0.13986928104575164,
+          "tn": 2611,
+          "tp": 71,
+          "true_positive_rate": 0.7717391304347826
+        }
+      },
+      "method": {
+        "estimator": "logistic_regression",
+        "mitigation": "group_label_reweighting"
+      },
+      "overall": {
+        "average_precision": 0.5801077945283042,
+        "balanced_accuracy": 0.8442761508834138,
+        "false_negative_rate": 0.18636363636363637,
+        "false_positive_rate": 0.12508406186953597,
+        "fn": 41,
+        "fp": 744,
+        "negatives": 5948,
+        "positive_prevalence": 0.035667963683527884,
+        "positives": 220,
+        "precision": 0.19393282773564463,
+        "rows": 6168,
+        "selection_rate": 0.14964332036316472,
+        "tn": 5204,
+        "tp": 179,
+        "true_positive_rate": 0.8136363636363636
+      },
+      "replicate": 1,
+      "signed_gaps": {
+        "male": {
+          "false_positive_rate": -0.009582752944156003,
+          "selection_rate": -0.019397128220657617,
+          "true_positive_rate": -0.0720108695652174
+        }
+      },
+      "signed_gaps_reference_group": "female",
+      "support_warnings": [],
+      "test_fingerprint": "e9876a2e0631c3c1d29110580ce187aad50c3276c90bd1c2fd4ad3155c8f0ad6",
+      "threshold": 0.1324886275800992,
+      "threshold_policy": "max_balanced_accuracy",
+      "training_arm": "hypothetical_higher_prevalence",
+      "training_cohort": "train_hypothetical_higher_prevalence_1",
+      "undefined_rate_reason": "null indicates no cases in that rate's denominator"
+    },
+    {
+      "by_group": {
+        "female": {
+          "false_negative_rate": 0.0859375,
+          "false_positive_rate": 0.2570469798657718,
+          "fn": 11,
+          "fp": 766,
+          "negatives": 2980,
+          "positives": 128,
+          "precision": 0.13250283125707815,
+          "rows": 3108,
+          "selection_rate": 0.28410553410553413,
+          "tn": 2214,
+          "tp": 117,
+          "true_positive_rate": 0.9140625
+        },
+        "male": {
+          "false_negative_rate": 0.15217391304347827,
+          "false_positive_rate": 0.24225067385444743,
+          "fn": 14,
+          "fp": 719,
+          "negatives": 2968,
+          "positives": 92,
+          "precision": 0.09786700125470514,
+          "rows": 3060,
+          "selection_rate": 0.2604575163398693,
+          "tn": 2249,
+          "tp": 78,
+          "true_positive_rate": 0.8478260869565217
+        }
+      },
+      "method": {
+        "estimator": "logistic_regression",
+        "mitigation": "none"
+      },
+      "overall": {
+        "average_precision": 0.5800392731853435,
+        "balanced_accuracy": 0.8183499419208902,
+        "false_negative_rate": 0.11363636363636363,
+        "false_positive_rate": 0.24966375252185607,
+        "fn": 25,
+        "fp": 1485,
+        "negatives": 5948,
+        "positive_prevalence": 0.035667963683527884,
+        "positives": 220,
+        "precision": 0.11607142857142858,
+        "rows": 6168,
+        "selection_rate": 0.2723735408560311,
+        "tn": 4463,
+        "tp": 195,
+        "true_positive_rate": 0.8863636363636364
+      },
+      "replicate": 2,
+      "signed_gaps": {
+        "male": {
+          "false_positive_rate": -0.014796306011324367,
+          "selection_rate": -0.02364801776566483,
+          "true_positive_rate": -0.06623641304347827
+        }
+      },
+      "signed_gaps_reference_group": "female",
+      "support_warnings": [],
+      "test_fingerprint": "e9876a2e0631c3c1d29110580ce187aad50c3276c90bd1c2fd4ad3155c8f0ad6",
+      "threshold": 0.05146835896716611,
+      "threshold_policy": "max_balanced_accuracy",
+      "training_arm": "hypothetical_higher_prevalence",
+      "training_cohort": "train_hypothetical_higher_prevalence_2",
+      "undefined_rate_reason": "null indicates no cases in that rate's denominator"
+    },
+    {
+      "by_group": {
+        "female": {
+          "false_negative_rate": 0.0859375,
+          "false_positive_rate": 0.2570469798657718,
+          "fn": 11,
+          "fp": 766,
+          "negatives": 2980,
+          "positives": 128,
+          "precision": 0.13250283125707815,
+          "rows": 3108,
+          "selection_rate": 0.28410553410553413,
+          "tn": 2214,
+          "tp": 117,
+          "true_positive_rate": 0.9140625
+        },
+        "male": {
+          "false_negative_rate": 0.15217391304347827,
+          "false_positive_rate": 0.24258760107816713,
+          "fn": 14,
+          "fp": 720,
+          "negatives": 2968,
+          "positives": 92,
+          "precision": 0.09774436090225563,
+          "rows": 3060,
+          "selection_rate": 0.2607843137254902,
+          "tn": 2248,
+          "tp": 78,
+          "true_positive_rate": 0.8478260869565217
+        }
+      },
+      "method": {
+        "estimator": "logistic_regression",
+        "mitigation": "group_label_reweighting"
+      },
+      "overall": {
+        "average_precision": 0.580043047920342,
+        "balanced_accuracy": 0.8182658800513541,
+        "false_negative_rate": 0.11363636363636363,
+        "false_positive_rate": 0.24983187626092804,
+        "fn": 25,
+        "fp": 1486,
+        "negatives": 5948,
+        "positive_prevalence": 0.035667963683527884,
+        "positives": 220,
+        "precision": 0.11600237953599048,
+        "rows": 6168,
+        "selection_rate": 0.2725356679636835,
+        "tn": 4462,
+        "tp": 195,
+        "true_positive_rate": 0.8863636363636364
+      },
+      "replicate": 2,
+      "signed_gaps": {
+        "male": {
+          "false_positive_rate": -0.014459378787604671,
+          "selection_rate": -0.023321220380043917,
+          "true_positive_rate": -0.06623641304347827
+        }
+      },
+      "signed_gaps_reference_group": "female",
+      "support_warnings": [],
+      "test_fingerprint": "e9876a2e0631c3c1d29110580ce187aad50c3276c90bd1c2fd4ad3155c8f0ad6",
+      "threshold": 0.05146674276794093,
+      "threshold_policy": "max_balanced_accuracy",
+      "training_arm": "hypothetical_higher_prevalence",
+      "training_cohort": "train_hypothetical_higher_prevalence_2",
+      "undefined_rate_reason": "null indicates no cases in that rate's denominator"
+    },
+    {
+      "by_group": {
+        "female": {
+          "false_negative_rate": 0.078125,
+          "false_positive_rate": 0.28120805369127516,
+          "fn": 10,
+          "fp": 838,
+          "negatives": 2980,
+          "positives": 128,
+          "precision": 0.12343096234309624,
+          "rows": 3108,
+          "selection_rate": 0.3075933075933076,
+          "tn": 2142,
+          "tp": 118,
+          "true_positive_rate": 0.921875
+        },
+        "male": {
+          "false_negative_rate": 0.15217391304347827,
+          "false_positive_rate": 0.26752021563342315,
+          "fn": 14,
+          "fp": 794,
+          "negatives": 2968,
+          "positives": 92,
+          "precision": 0.08944954128440367,
+          "rows": 3060,
+          "selection_rate": 0.2849673202614379,
+          "tn": 2174,
+          "tp": 78,
+          "true_positive_rate": 0.8478260869565217
+        }
+      },
+      "method": {
+        "estimator": "logistic_regression",
+        "mitigation": "none"
+      },
+      "overall": {
+        "average_precision": 0.5799336177267819,
+        "balanced_accuracy": 0.8082655743718286,
+        "false_negative_rate": 0.10909090909090909,
+        "false_positive_rate": 0.27437794216543376,
+        "fn": 24,
+        "fp": 1632,
+        "negatives": 5948,
+        "positive_prevalence": 0.035667963683527884,
+        "positives": 220,
+        "precision": 0.10722100656455143,
+        "rows": 6168,
+        "selection_rate": 0.29636835278858625,
+        "tn": 4316,
+        "tp": 196,
+        "true_positive_rate": 0.8909090909090909
+      },
+      "replicate": 3,
+      "signed_gaps": {
+        "male": {
+          "false_positive_rate": -0.013687838057852009,
+          "selection_rate": -0.022625987331869712,
+          "true_positive_rate": -0.07404891304347827
+        }
+      },
+      "signed_gaps_reference_group": "female",
+      "support_warnings": [],
+      "test_fingerprint": "e9876a2e0631c3c1d29110580ce187aad50c3276c90bd1c2fd4ad3155c8f0ad6",
+      "threshold": 0.04363351632224775,
+      "threshold_policy": "max_balanced_accuracy",
+      "training_arm": "hypothetical_higher_prevalence",
+      "training_cohort": "train_hypothetical_higher_prevalence_3",
+      "undefined_rate_reason": "null indicates no cases in that rate's denominator"
+    },
+    {
+      "by_group": {
+        "female": {
+          "false_negative_rate": 0.078125,
+          "false_positive_rate": 0.2808724832214765,
+          "fn": 10,
+          "fp": 837,
+          "negatives": 2980,
+          "positives": 128,
+          "precision": 0.12356020942408377,
+          "rows": 3108,
+          "selection_rate": 0.30727155727155725,
+          "tn": 2143,
+          "tp": 118,
+          "true_positive_rate": 0.921875
+        },
+        "male": {
+          "false_negative_rate": 0.15217391304347827,
+          "false_positive_rate": 0.26752021563342315,
+          "fn": 14,
+          "fp": 794,
+          "negatives": 2968,
+          "positives": 92,
+          "precision": 0.08944954128440367,
+          "rows": 3060,
+          "selection_rate": 0.2849673202614379,
+          "tn": 2174,
+          "tp": 78,
+          "true_positive_rate": 0.8478260869565217
+        }
+      },
+      "method": {
+        "estimator": "logistic_regression",
+        "mitigation": "group_label_reweighting"
+      },
+      "overall": {
+        "average_precision": 0.5799421492090584,
+        "balanced_accuracy": 0.8083496362413645,
+        "false_negative_rate": 0.10909090909090909,
+        "false_positive_rate": 0.27420981842636183,
+        "fn": 24,
+        "fp": 1631,
+        "negatives": 5948,
+        "positive_prevalence": 0.035667963683527884,
+        "positives": 220,
+        "precision": 0.10727969348659004,
+        "rows": 6168,
+        "selection_rate": 0.29620622568093385,
+        "tn": 4317,
+        "tp": 196,
+        "true_positive_rate": 0.8909090909090909
+      },
+      "replicate": 3,
+      "signed_gaps": {
+        "male": {
+          "false_positive_rate": -0.013352267588053357,
+          "selection_rate": -0.022304237010119354,
+          "true_positive_rate": -0.07404891304347827
+        }
+      },
+      "signed_gaps_reference_group": "female",
+      "support_warnings": [],
+      "test_fingerprint": "e9876a2e0631c3c1d29110580ce187aad50c3276c90bd1c2fd4ad3155c8f0ad6",
+      "threshold": 0.04362710565630991,
+      "threshold_policy": "max_balanced_accuracy",
+      "training_arm": "hypothetical_higher_prevalence",
+      "training_cohort": "train_hypothetical_higher_prevalence_3",
+      "undefined_rate_reason": "null indicates no cases in that rate's denominator"
+    },
+    {
+      "by_group": {
+        "female": {
+          "false_negative_rate": 0.1484375,
+          "false_positive_rate": 0.14060402684563758,
+          "fn": 19,
+          "fp": 419,
+          "negatives": 2980,
+          "positives": 128,
+          "precision": 0.20643939393939395,
+          "rows": 3108,
+          "selection_rate": 0.16988416988416988,
+          "tn": 2561,
+          "tp": 109,
+          "true_positive_rate": 0.8515625
+        },
+        "male": {
+          "false_negative_rate": 0.22826086956521738,
+          "false_positive_rate": 0.13308625336927224,
+          "fn": 21,
+          "fp": 395,
+          "negatives": 2968,
+          "positives": 92,
+          "precision": 0.15236051502145923,
+          "rows": 3060,
+          "selection_rate": 0.1522875816993464,
+          "tn": 2573,
+          "tp": 71,
+          "true_positive_rate": 0.7717391304347826
+        }
+      },
+      "method": {
+        "estimator": "logistic_regression",
+        "mitigation": "none"
+      },
+      "overall": {
+        "average_precision": 0.5746469990112186,
+        "balanced_accuracy": 0.8406645472886226,
+        "false_negative_rate": 0.18181818181818182,
+        "false_positive_rate": 0.13685272360457296,
+        "fn": 40,
+        "fp": 814,
+        "negatives": 5948,
+        "positive_prevalence": 0.035667963683527884,
+        "positives": 220,
+        "precision": 0.18108651911468812,
+        "rows": 6168,
+        "selection_rate": 0.1611543450064851,
+        "tn": 5134,
+        "tp": 180,
+        "true_positive_rate": 0.8181818181818182
+      },
+      "replicate": 1,
+      "signed_gaps": {
+        "male": {
+          "false_positive_rate": -0.0075177734763653414,
+          "selection_rate": -0.017596588184823486,
+          "true_positive_rate": -0.0798233695652174
+        }
+      },
+      "signed_gaps_reference_group": "female",
+      "support_warnings": [],
+      "test_fingerprint": "e9876a2e0631c3c1d29110580ce187aad50c3276c90bd1c2fd4ad3155c8f0ad6",
+      "threshold": 0.0474902097573666,
+      "threshold_policy": "max_balanced_accuracy",
+      "training_arm": "mics_counts_as_reference",
+      "training_cohort": "train_mics_counts_as_reference_1",
+      "undefined_rate_reason": "null indicates no cases in that rate's denominator"
+    },
+    {
+      "by_group": {
+        "female": {
+          "false_negative_rate": 0.140625,
+          "false_positive_rate": 0.14429530201342283,
+          "fn": 18,
+          "fp": 430,
+          "negatives": 2980,
+          "positives": 128,
+          "precision": 0.2037037037037037,
+          "rows": 3108,
+          "selection_rate": 0.17374517374517376,
+          "tn": 2550,
+          "tp": 110,
+          "true_positive_rate": 0.859375
+        },
+        "male": {
+          "false_negative_rate": 0.22826086956521738,
+          "false_positive_rate": 0.13982479784366578,
+          "fn": 21,
+          "fp": 415,
+          "negatives": 2968,
+          "positives": 92,
+          "precision": 0.14609053497942387,
+          "rows": 3060,
+          "selection_rate": 0.1588235294117647,
+          "tn": 2553,
+          "tp": 71,
+          "true_positive_rate": 0.7717391304347826
+        }
+      },
+      "method": {
+        "estimator": "logistic_regression",
+        "mitigation": "group_label_reweighting"
+      },
+      "overall": {
+        "average_precision": 0.5724288080844858,
+        "balanced_accuracy": 0.8403313566057345,
+        "false_negative_rate": 0.17727272727272728,
+        "false_positive_rate": 0.14206455951580363,
+        "fn": 39,
+        "fp": 845,
+        "negatives": 5948,
+        "positive_prevalence": 0.035667963683527884,
+        "positives": 220,
+        "precision": 0.17641325536062377,
+        "rows": 6168,
+        "selection_rate": 0.16634241245136186,
+        "tn": 5103,
+        "tp": 181,
+        "true_positive_rate": 0.8227272727272728
+      },
+      "replicate": 1,
+      "signed_gaps": {
+        "male": {
+          "false_positive_rate": -0.004470504169757056,
+          "selection_rate": -0.014921644333409062,
+          "true_positive_rate": -0.0876358695652174
+        }
+      },
+      "signed_gaps_reference_group": "female",
+      "support_warnings": [],
+      "test_fingerprint": "e9876a2e0631c3c1d29110580ce187aad50c3276c90bd1c2fd4ad3155c8f0ad6",
+      "threshold": 0.046708565025673165,
+      "threshold_policy": "max_balanced_accuracy",
+      "training_arm": "mics_counts_as_reference",
+      "training_cohort": "train_mics_counts_as_reference_1",
+      "undefined_rate_reason": "null indicates no cases in that rate's denominator"
+    },
+    {
+      "by_group": {
+        "female": {
+          "false_negative_rate": 0.1015625,
+          "false_positive_rate": 0.2302013422818792,
+          "fn": 13,
+          "fp": 686,
+          "negatives": 2980,
+          "positives": 128,
+          "precision": 0.14357053682896379,
+          "rows": 3108,
+          "selection_rate": 0.2577220077220077,
+          "tn": 2294,
+          "tp": 115,
+          "true_positive_rate": 0.8984375
+        },
+        "male": {
+          "false_negative_rate": 0.18478260869565216,
+          "false_positive_rate": 0.22001347708894878,
+          "fn": 17,
+          "fp": 653,
+          "negatives": 2968,
+          "positives": 92,
+          "precision": 0.10302197802197802,
+          "rows": 3060,
+          "selection_rate": 0.23790849673202613,
+          "tn": 2315,
+          "tp": 75,
+          "true_positive_rate": 0.8152173913043478
+        }
+      },
+      "method": {
+        "estimator": "logistic_regression",
+        "mitigation": "none"
+      },
+      "overall": {
+        "average_precision": 0.5735566880175521,
+        "balanced_accuracy": 0.8192593385095066,
+        "false_negative_rate": 0.13636363636363635,
+        "false_positive_rate": 0.22511768661735038,
+        "fn": 30,
+        "fp": 1339,
+        "negatives": 5948,
+        "positive_prevalence": 0.035667963683527884,
+        "positives": 220,
+        "precision": 0.12426422498364945,
+        "rows": 6168,
+        "selection_rate": 0.24789234760051881,
+        "tn": 4609,
+        "tp": 190,
+        "true_positive_rate": 0.8636363636363636
+      },
+      "replicate": 2,
+      "signed_gaps": {
+        "male": {
+          "false_positive_rate": -0.010187865192930412,
+          "selection_rate": -0.019813510989981575,
+          "true_positive_rate": -0.08322010869565222
+        }
+      },
+      "signed_gaps_reference_group": "female",
+      "support_warnings": [],
+      "test_fingerprint": "e9876a2e0631c3c1d29110580ce187aad50c3276c90bd1c2fd4ad3155c8f0ad6",
+      "threshold": 0.017325151559193706,
+      "threshold_policy": "max_balanced_accuracy",
+      "training_arm": "mics_counts_as_reference",
+      "training_cohort": "train_mics_counts_as_reference_2",
+      "undefined_rate_reason": "null indicates no cases in that rate's denominator"
+    },
+    {
+      "by_group": {
+        "female": {
+          "false_negative_rate": 0.1015625,
+          "false_positive_rate": 0.23221476510067113,
+          "fn": 13,
+          "fp": 692,
+          "negatives": 2980,
+          "positives": 128,
+          "precision": 0.14250309789343246,
+          "rows": 3108,
+          "selection_rate": 0.25965250965250963,
+          "tn": 2288,
+          "tp": 115,
+          "true_positive_rate": 0.8984375
+        },
+        "male": {
+          "false_negative_rate": 0.17391304347826086,
+          "false_positive_rate": 0.2210242587601078,
+          "fn": 16,
+          "fp": 656,
+          "negatives": 2968,
+          "positives": 92,
+          "precision": 0.10382513661202186,
+          "rows": 3060,
+          "selection_rate": 0.23921568627450981,
+          "tn": 2312,
+          "tp": 76,
+          "true_positive_rate": 0.8260869565217391
+        }
+      },
+      "method": {
+        "estimator": "logistic_regression",
+        "mitigation": "group_label_reweighting"
+      },
+      "overall": {
+        "average_precision": 0.5722763261283701,
+        "balanced_accuracy": 0.8207755089564102,
+        "false_negative_rate": 0.1318181818181818,
+        "false_positive_rate": 0.22663080026899798,
+        "fn": 29,
+        "fp": 1348,
+        "negatives": 5948,
+        "positive_prevalence": 0.035667963683527884,
+        "positives": 220,
+        "precision": 0.12410656270305392,
+        "rows": 6168,
+        "selection_rate": 0.2495136186770428,
+        "tn": 4600,
+        "tp": 191,
+        "true_positive_rate": 0.8681818181818182
+      },
+      "replicate": 2,
+      "signed_gaps": {
+        "male": {
+          "false_positive_rate": -0.011190506340563317,
+          "selection_rate": -0.02043682337799982,
+          "true_positive_rate": -0.07235054347826086
+        }
+      },
+      "signed_gaps_reference_group": "female",
+      "support_warnings": [],
+      "test_fingerprint": "e9876a2e0631c3c1d29110580ce187aad50c3276c90bd1c2fd4ad3155c8f0ad6",
+      "threshold": 0.017464099734209808,
+      "threshold_policy": "max_balanced_accuracy",
+      "training_arm": "mics_counts_as_reference",
+      "training_cohort": "train_mics_counts_as_reference_2",
+      "undefined_rate_reason": "null indicates no cases in that rate's denominator"
+    },
+    {
+      "by_group": {
+        "female": {
+          "false_negative_rate": 0.1640625,
+          "false_positive_rate": 0.1285234899328859,
+          "fn": 21,
+          "fp": 383,
+          "negatives": 2980,
+          "positives": 128,
+          "precision": 0.21836734693877552,
+          "rows": 3108,
+          "selection_rate": 0.15765765765765766,
+          "tn": 2597,
+          "tp": 107,
+          "true_positive_rate": 0.8359375
+        },
+        "male": {
+          "false_negative_rate": 0.22826086956521738,
+          "false_positive_rate": 0.1192722371967655,
+          "fn": 21,
+          "fp": 354,
+          "negatives": 2968,
+          "positives": 92,
+          "precision": 0.16705882352941176,
+          "rows": 3060,
+          "selection_rate": 0.1388888888888889,
+          "tn": 2614,
+          "tp": 71,
+          "true_positive_rate": 0.7717391304347826
+        }
+      },
+      "method": {
+        "estimator": "logistic_regression",
+        "mitigation": "none"
+      },
+      "overall": {
+        "average_precision": 0.5816937630719036,
+        "balanced_accuracy": 0.8425918566974384,
+        "false_negative_rate": 0.19090909090909092,
+        "false_positive_rate": 0.12390719569603229,
+        "fn": 42,
+        "fp": 737,
+        "negatives": 5948,
+        "positive_prevalence": 0.035667963683527884,
+        "positives": 220,
+        "precision": 0.19453551912568307,
+        "rows": 6168,
+        "selection_rate": 0.14834630350194553,
+        "tn": 5211,
+        "tp": 178,
+        "true_positive_rate": 0.8090909090909091
+      },
+      "replicate": 3,
+      "signed_gaps": {
+        "male": {
+          "false_positive_rate": -0.009251252736120402,
+          "selection_rate": -0.018768768768768762,
+          "true_positive_rate": -0.0641983695652174
+        }
+      },
+      "signed_gaps_reference_group": "female",
+      "support_warnings": [],
+      "test_fingerprint": "e9876a2e0631c3c1d29110580ce187aad50c3276c90bd1c2fd4ad3155c8f0ad6",
+      "threshold": 0.0381204076511697,
+      "threshold_policy": "max_balanced_accuracy",
+      "training_arm": "mics_counts_as_reference",
+      "training_cohort": "train_mics_counts_as_reference_3",
+      "undefined_rate_reason": "null indicates no cases in that rate's denominator"
+    },
+    {
+      "by_group": {
+        "female": {
+          "false_negative_rate": 0.0859375,
+          "false_positive_rate": 0.22718120805369127,
+          "fn": 11,
+          "fp": 677,
+          "negatives": 2980,
+          "positives": 128,
+          "precision": 0.1473551637279597,
+          "rows": 3108,
+          "selection_rate": 0.2554697554697555,
+          "tn": 2303,
+          "tp": 117,
+          "true_positive_rate": 0.9140625
+        },
+        "male": {
+          "false_negative_rate": 0.16304347826086957,
+          "false_positive_rate": 0.21630727762803234,
+          "fn": 15,
+          "fp": 642,
+          "negatives": 2968,
+          "positives": 92,
+          "precision": 0.1070931849791377,
+          "rows": 3060,
+          "selection_rate": 0.2349673202614379,
+          "tn": 2326,
+          "tp": 77,
+          "true_positive_rate": 0.8369565217391305
+        }
+      },
+      "method": {
+        "estimator": "logistic_regression",
+        "mitigation": "group_label_reweighting"
+      },
+      "overall": {
+        "average_precision": 0.5808286836516898,
+        "balanced_accuracy": 0.8300314849911353,
+        "false_negative_rate": 0.11818181818181818,
+        "false_positive_rate": 0.22175521183591124,
+        "fn": 26,
+        "fp": 1319,
+        "negatives": 5948,
+        "positive_prevalence": 0.035667963683527884,
+        "positives": 220,
+        "precision": 0.12822207534699273,
+        "rows": 6168,
+        "selection_rate": 0.2452983138780804,
+        "tn": 4629,
+        "tp": 194,
+        "true_positive_rate": 0.8818181818181818
+      },
+      "replicate": 3,
+      "signed_gaps": {
+        "male": {
+          "false_positive_rate": -0.010873930425658929,
+          "selection_rate": -0.02050243520831757,
+          "true_positive_rate": -0.07710597826086951
+        }
+      },
+      "signed_gaps_reference_group": "female",
+      "support_warnings": [],
+      "test_fingerprint": "e9876a2e0631c3c1d29110580ce187aad50c3276c90bd1c2fd4ad3155c8f0ad6",
+      "threshold": 0.020663649475718852,
+      "threshold_policy": "max_balanced_accuracy",
+      "training_arm": "mics_counts_as_reference",
+      "training_cohort": "train_mics_counts_as_reference_3",
+      "undefined_rate_reason": "null indicates no cases in that rate's denominator"
+    }
+  ],
+  "evaluation_origin": "simulated",
+  "schema_version": 1
+}

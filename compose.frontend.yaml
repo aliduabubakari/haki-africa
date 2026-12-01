@@ -1,0 +1,20 @@
+services:
+  api:
+    environment:
+      HAKI_ALLOWED_HOSTS: ${HAKI_ALLOWED_HOSTS:-127.0.0.1,localhost,api}
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    init: true
+    environment:
+      HAKI_API_ORIGIN: http://api:8765
+    ports:
+      - "127.0.0.1:${HAKI_FRONTEND_PORT:-3000}:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 12

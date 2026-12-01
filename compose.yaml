@@ -1,0 +1,30 @@
+name: haki-africa
+x-backend: &backend
+  image: haki-africa-local:0.4
+  build:
+    context: .
+    args:
+      HAKI_WITH_GAN: ${HAKI_WITH_GAN:-0}
+  restart: unless-stopped
+  init: true
+  stop_grace_period: 35s
+  volumes:
+    - haki_state:/var/lib/haki
+
+services:
+  api:
+    <<: *backend
+    command: ["serve", "--host", "0.0.0.0"]
+    ports:
+      - "127.0.0.1:${HAKI_PORT:-8765}:8765"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8765/api/health', timeout=4).close()"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+  worker:
+    <<: *backend
+    command: ["worker"]
+
+volumes:
+  haki_state:

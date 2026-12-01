@@ -1,47 +1,87 @@
 {
-  "draft_schema_version": "0.1",
+  "schema_version": 1,
   "scenario_id": "gh-jhs-continuation-illustrative",
   "scenario_version": "0.1.0",
-  "evidence_level": "illustrative",
   "outcome": "non_continuation",
   "positive_label": 1,
   "audit_attribute": "recorded_sex",
-  "group_order": ["female", "male"],
+  "group_order": [
+    "female",
+    "male"
+  ],
   "reference_group_for_signed_gaps": "female",
-  "prediction_features": ["age_at_decision", "term_1_attendance_rate", "travel_time_category"],
+  "prediction_features": [
+    "age_at_decision",
+    "term_1_attendance_rate",
+    "travel_time_category"
+  ],
   "training_arms": {
     "reference_composition": {
-      "female": {"0": 2700, "1": 300},
-      "male": {"0": 2700, "1": 300}
+      "female": {
+        "0": 2700,
+        "1": 300
+      },
+      "male": {
+        "0": 2700,
+        "1": 300
+      }
     },
     "same_marginals_unequal_prevalence": {
-      "female": {"0": 2940, "1": 60},
-      "male": {"0": 2460, "1": 540}
+      "female": {
+        "0": 2940,
+        "1": 60
+      },
+      "male": {
+        "0": 2460,
+        "1": 540
+      }
     }
   },
   "reference_cohorts": {
     "validation": {
-      "female": {"0": 450, "1": 50},
-      "male": {"0": 450, "1": 50}
+      "female": {
+        "0": 450,
+        "1": 50
+      },
+      "male": {
+        "0": 450,
+        "1": 50
+      }
     },
     "test": {
-      "female": {"0": 900, "1": 100},
-      "male": {"0": 900, "1": 100}
+      "female": {
+        "0": 900,
+        "1": 100
+      },
+      "male": {
+        "0": 900,
+        "1": 100
+      }
     }
   },
   "seed_roles": {
     "reference_validation": 101,
     "reference_test": 102,
-    "paired_training_replicates": [201, 202, 203],
+    "paired_training_replicates": [
+      201,
+      202,
+      203
+    ],
     "estimator": 301
   },
   "model_comparisons": [
-    {"estimator": "logistic_regression", "mitigation": "none"},
-    {"estimator": "logistic_regression", "mitigation": "group_label_reweighting"}
+    {
+      "estimator": "logistic_regression",
+      "mitigation": "none"
+    },
+    {
+      "estimator": "logistic_regression",
+      "mitigation": "group_label_reweighting"
+    }
   ],
   "notes": [
     "The counts and labels in this example are illustrative experimental inputs.",
     "Both training arms have 6000 rows, equally sized groups and 10% overall non-continuation. The reference arm has 10% in each group. The shifted arm has 2% in the female group and 18% in the male group.",
-    "The experiments share the reference cohorts and the same within-cell predictor model. The draft scenario card will specify the predictor distributions."
+    "The experiments share the reference cohorts and the same hypothetical within-cell predictor distributions."
   ]
 }

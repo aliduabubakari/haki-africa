@@ -1,0 +1,112 @@
+{
+  "audit_attribute": "recorded_sex",
+  "group_order": [
+    "female",
+    "male"
+  ],
+  "model_comparisons": [
+    {
+      "estimator": "logistic_regression",
+      "mitigation": "none"
+    },
+    {
+      "estimator": "logistic_regression",
+      "mitigation": "group_label_reweighting"
+    }
+  ],
+  "notes": [
+    "Every row is simulated. The MICS counts inform the reference proportions only, and all feature distributions are assumptions.",
+    "Training arms have the same number of rows in each group. The second arm raises the simulated outcome prevalence to about 10%.",
+    "Both arms are evaluated on the same independently generated reference cohorts."
+  ],
+  "outcome": "non_continuation",
+  "positive_label": 1,
+  "prediction_features": [
+    "age_at_decision",
+    "term_1_attendance_rate",
+    "travel_time_category"
+  ],
+  "reference_cohorts": {
+    "test": {
+      "female": {
+        "0": 2980,
+        "1": 128
+      },
+      "male": {
+        "0": 2968,
+        "1": 92
+      }
+    },
+    "validation": {
+      "female": {
+        "0": 745,
+        "1": 32
+      },
+      "male": {
+        "0": 742,
+        "1": 23
+      }
+    }
+  },
+  "reference_group_for_signed_gaps": "female",
+  "reference_statistics": [
+    {
+      "applies_to": [
+        "training_arms.mics_counts_as_reference",
+        "reference_cohorts.validation",
+        "reference_cohorts.test"
+      ],
+      "description": "Unweighted Ghana MICS 2017/18 household-member counts for prior-year JHS 1 by recorded sex and attendance status at interview.",
+      "limitation": "The reference test uses four times the counts to preserve proportions in a larger simulated cohort. The observed label is retrospective non-attendance by interview. All rows and predictor distributions are simulated, and the hypothetical training arm uses different counts.",
+      "source_id": "GHA_2017_MICS_v01_M",
+      "source_kind": "observed_survey_aggregate",
+      "source_url": "https://microdata.statsghana.gov.gh/index.php/catalog/111",
+      "value": {
+        "female": {
+          "0": 745,
+          "1": 32
+        },
+        "male": {
+          "0": 742,
+          "1": 23
+        }
+      }
+    }
+  ],
+  "scenario_id": "gh-jhs-continuation-illustrative",
+  "scenario_version": "0.1.0",
+  "schema_version": 1,
+  "seed_roles": {
+    "estimator": 301,
+    "paired_training_replicates": [
+      201,
+      202,
+      203
+    ],
+    "reference_test": 102,
+    "reference_validation": 101
+  },
+  "threshold_policy": "max_balanced_accuracy",
+  "training_arms": {
+    "hypothetical_higher_prevalence": {
+      "female": {
+        "0": 699,
+        "1": 78
+      },
+      "male": {
+        "0": 688,
+        "1": 77
+      }
+    },
+    "mics_counts_as_reference": {
+      "female": {
+        "0": 745,
+        "1": 32
+      },
+      "male": {
+        "0": 742,
+        "1": 23
+      }
+    }
+  }
+}

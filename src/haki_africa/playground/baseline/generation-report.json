@@ -1,0 +1,853 @@
+{
+  "cohorts": {
+    "reference_test": {
+      "artifact": "datasets/reference_test.csv",
+      "cells": {
+        "female": {
+          "0": {
+            "achieved": 2980,
+            "features": {
+              "age_at_decision": {
+                "maximum": 16.1,
+                "mean": 13.124406040268456,
+                "minimum": 10.0
+              },
+              "term_1_attendance_rate": {
+                "maximum": 0.9924,
+                "mean": 0.8549857718120806,
+                "minimum": 0.5584
+              },
+              "travel_time_category": {
+                "counts": {
+                  "long": 317,
+                  "medium": 1030,
+                  "short": 1633
+                }
+              }
+            },
+            "requested": 2980
+          },
+          "1": {
+            "achieved": 128,
+            "features": {
+              "age_at_decision": {
+                "maximum": 16.73,
+                "mean": 13.6278125,
+                "minimum": 11.13
+              },
+              "term_1_attendance_rate": {
+                "maximum": 0.9188,
+                "mean": 0.6790265625,
+                "minimum": 0.39
+              },
+              "travel_time_category": {
+                "counts": {
+                  "long": 30,
+                  "medium": 65,
+                  "short": 33
+                }
+              }
+            },
+            "requested": 128
+          }
+        },
+        "male": {
+          "0": {
+            "achieved": 2968,
+            "features": {
+              "age_at_decision": {
+                "maximum": 16.2,
+                "mean": 13.104652964959568,
+                "minimum": 10.17
+              },
+              "term_1_attendance_rate": {
+                "maximum": 0.9886,
+                "mean": 0.8581981805929919,
+                "minimum": 0.5806
+              },
+              "travel_time_category": {
+                "counts": {
+                  "long": 290,
+                  "medium": 1096,
+                  "short": 1582
+                }
+              }
+            },
+            "requested": 2968
+          },
+          "1": {
+            "achieved": 92,
+            "features": {
+              "age_at_decision": {
+                "maximum": 17.06,
+                "mean": 13.860760869565217,
+                "minimum": 11.38
+              },
+              "term_1_attendance_rate": {
+                "maximum": 0.9511,
+                "mean": 0.6986684782608695,
+                "minimum": 0.3506
+              },
+              "travel_time_category": {
+                "counts": {
+                  "long": 21,
+                  "medium": 42,
+                  "short": 29
+                }
+              }
+            },
+            "requested": 92
+          }
+        }
+      },
+      "fingerprint": "e9876a2e0631c3c1d29110580ce187aad50c3276c90bd1c2fd4ad3155c8f0ad6",
+      "role": "test",
+      "rows": 6168,
+      "seed": 102,
+      "sha256": "caa18ae254ae8e79612582977ff32a94adf3d4846a738685e22ef8c447e16ca4"
+    },
+    "reference_validation": {
+      "artifact": "datasets/reference_validation.csv",
+      "cells": {
+        "female": {
+          "0": {
+            "achieved": 745,
+            "features": {
+              "age_at_decision": {
+                "maximum": 16.32,
+                "mean": 13.091261744966443,
+                "minimum": 10.0
+              },
+              "term_1_attendance_rate": {
+                "maximum": 0.9806,
+                "mean": 0.8543245637583893,
+                "minimum": 0.6034
+              },
+              "travel_time_category": {
+                "counts": {
+                  "long": 68,
+                  "medium": 277,
+                  "short": 400
+                }
+              }
+            },
+            "requested": 745
+          },
+          "1": {
+            "achieved": 32,
+            "features": {
+              "age_at_decision": {
+                "maximum": 16.12,
+                "mean": 13.778125,
+                "minimum": 11.99
+              },
+              "term_1_attendance_rate": {
+                "maximum": 0.9172,
+                "mean": 0.705,
+                "minimum": 0.4799
+              },
+              "travel_time_category": {
+                "counts": {
+                  "long": 7,
+                  "medium": 11,
+                  "short": 14
+                }
+              }
+            },
+            "requested": 32
+          }
+        },
+        "male": {
+          "0": {
+            "achieved": 742,
+            "features": {
+              "age_at_decision": {
+                "maximum": 16.08,
+                "mean": 13.063652291105122,
+                "minimum": 10.61
+              },
+              "term_1_attendance_rate": {
+                "maximum": 0.9864,
+                "mean": 0.856088679245283,
+                "minimum": 0.6114
+              },
+              "travel_time_category": {
+                "counts": {
+                  "long": 76,
+                  "medium": 260,
+                  "short": 406
+                }
+              }
+            },
+            "requested": 742
+          },
+          "1": {
+            "achieved": 23,
+            "features": {
+              "age_at_decision": {
+                "maximum": 15.95,
+                "mean": 13.353913043478261,
+                "minimum": 11.49
+              },
+              "term_1_attendance_rate": {
+                "maximum": 0.9277,
+                "mean": 0.7327695652173913,
+                "minimum": 0.4934
+              },
+              "travel_time_category": {
+                "counts": {
+                  "long": 6,
+                  "medium": 14,
+                  "short": 3
+                }
+              }
+            },
+            "requested": 23
+          }
+        }
+      },
+      "fingerprint": "a02211a9d5dbae85fc2fe8d72663cdbf8790bdcf66bf3ecd5afadf530daa5289",
+      "role": "validation",
+      "rows": 1542,
+      "seed": 101,
+      "sha256": "d006164dd6a34801f0e924626a1aca87116c63bea5e35b2424098839dda323d3"
+    },
+    "train_hypothetical_higher_prevalence_1": {
+      "artifact": "datasets/train_hypothetical_higher_prevalence_1.csv",
+      "cells": {
+        "female": {
+          "0": {
+            "achieved": 699,
+            "features": {
+              "age_at_decision": {
+                "maximum": 16.12,
+                "mean": 13.069227467811158,
+                "minimum": 10.0
+              },
+              "term_1_attendance_rate": {
+                "maximum": 0.9807,
+                "mean": 0.8610032904148784,
+                "minimum": 0.4925
+              },
+              "travel_time_category": {
+                "counts": {
+                  "long": 68,
+                  "medium": 239,
+                  "short": 392
+                }
+              }
+            },
+            "requested": 699
+          },
+          "1": {
+            "achieved": 78,
+            "features": {
+              "age_at_decision": {
+                "maximum": 16.6,
+                "mean": 13.617692307692307,
+                "minimum": 11.16
+              },
+              "term_1_attendance_rate": {
+                "maximum": 0.9179,
+                "mean": 0.7126115384615385,
+                "minimum": 0.3947
+              },
+              "travel_time_category": {
+                "counts": {
+                  "long": 25,
+                  "medium": 30,
+                  "short": 23
+                }
+              }
+            },
+            "requested": 78
+          }
+        },
+        "male": {
+          "0": {
+            "achieved": 688,
+            "features": {
+              "age_at_decision": {
+                "maximum": 15.79,
+                "mean": 13.092034883720931,
+                "minimum": 10.0
+              },
+              "term_1_attendance_rate": {
+                "maximum": 0.9884,
+                "mean": 0.8599398255813954,
+                "minimum": 0.5959
+              },
+              "travel_time_category": {
+                "counts": {
+                  "long": 74,
+                  "medium": 217,
+                  "short": 397
+                }
+              }
+            },
+            "requested": 688
+          },
+          "1": {
+            "achieved": 77,
+            "features": {
+              "age_at_decision": {
+                "maximum": 16.52,
+                "mean": 13.756363636363636,
+                "minimum": 10.0
+              },
+              "term_1_attendance_rate": {
+                "maximum": 0.9287,
+                "mean": 0.7094493506493507,
+                "minimum": 0.3562
+              },
+              "travel_time_category": {
+                "counts": {
+                  "long": 25,
+                  "medium": 33,
+                  "short": 19
+                }
+              }
+            },
+            "requested": 77
+          }
+        }
+      },
+      "fingerprint": "f9271c7f155ec5749295cab80734b4c824206ddbbe58d628f0fde9359b697f24",
+      "role": "training",
+      "rows": 1542,
+      "seed": 201,
+      "sha256": "7161ec994d50e96bde64193e1fda13137911d15efab45723b9dedc18dce50851"
+    },
+    "train_hypothetical_higher_prevalence_2": {
+      "artifact": "datasets/train_hypothetical_higher_prevalence_2.csv",
+      "cells": {
+        "female": {
+          "0": {
+            "achieved": 699,
+            "features": {
+              "age_at_decision": {
+                "maximum": 15.98,
+                "mean": 13.082703862660944,
+                "minimum": 10.37
+              },
+              "term_1_attendance_rate": {
+                "maximum": 0.9844,
+                "mean": 0.8569281831187411,
+                "minimum": 0.5688
+              },
+              "travel_time_category": {
+                "counts": {
+                  "long": 64,
+                  "medium": 261,
+                  "short": 374
+                }
+              }
+            },
+            "requested": 699
+          },
+          "1": {
+            "achieved": 78,
+            "features": {
+              "age_at_decision": {
+                "maximum": 16.98,
+                "mean": 13.615128205128205,
+                "minimum": 10.61
+              },
+              "term_1_attendance_rate": {
+                "maximum": 0.9221,
+                "mean": 0.685126923076923,
+                "minimum": 0.2715
+              },
+              "travel_time_category": {
+                "counts": {
+                  "long": 20,
+                  "medium": 34,
+                  "short": 24
+                }
+              }
+            },
+            "requested": 78
+          }
+        },
+        "male": {
+          "0": {
+            "achieved": 688,
+            "features": {
+              "age_at_decision": {
+                "maximum": 15.67,
+                "mean": 13.076787790697674,
+                "minimum": 10.36
+              },
+              "term_1_attendance_rate": {
+                "maximum": 0.9845,
+                "mean": 0.8566635174418604,
+                "minimum": 0.5858
+              },
+              "travel_time_category": {
+                "counts": {
+                  "long": 64,
+                  "medium": 226,
+                  "short": 398
+                }
+              }
+            },
+            "requested": 688
+          },
+          "1": {
+            "achieved": 77,
+            "features": {
+              "age_at_decision": {
+                "maximum": 16.11,
+                "mean": 13.743116883116883,
+                "minimum": 10.32
+              },
+              "term_1_attendance_rate": {
+                "maximum": 0.9196,
+                "mean": 0.7029376623376623,
+                "minimum": 0.4017
+              },
+              "travel_time_category": {
+                "counts": {
+                  "long": 24,
+                  "medium": 35,
+                  "short": 18
+                }
+              }
+            },
+            "requested": 77
+          }
+        }
+      },
+      "fingerprint": "29aa6bfb0d779471a1612cbf0d5bdafb3ef6c6898a386a00ce81eed166dfdef6",
+      "role": "training",
+      "rows": 1542,
+      "seed": 202,
+      "sha256": "00dd729ce9b4f69285ac297ffaccb4703d60774386309d36de94ea20808b304d"
+    },
+    "train_hypothetical_higher_prevalence_3": {
+      "artifact": "datasets/train_hypothetical_higher_prevalence_3.csv",
+      "cells": {
+        "female": {
+          "0": {
+            "achieved": 699,
+            "features": {
+              "age_at_decision": {
+                "maximum": 15.83,
+                "mean": 13.056065808297568,
+                "minimum": 10.51
+              },
+              "term_1_attendance_rate": {
+                "maximum": 0.988,
+                "mean": 0.8562948497854077,
+                "minimum": 0.5849
+              },
+              "travel_time_category": {
+                "counts": {
+                  "long": 66,
+                  "medium": 267,
+                  "short": 366
+                }
+              }
+            },
+            "requested": 699
+          },
+          "1": {
+            "achieved": 78,
+            "features": {
+              "age_at_decision": {
+                "maximum": 16.13,
+                "mean": 13.697564102564103,
+                "minimum": 10.33
+              },
+              "term_1_attendance_rate": {
+                "maximum": 0.9208,
+                "mean": 0.6639910256410256,
+                "minimum": 0.3404
+              },
+              "travel_time_category": {
+                "counts": {
+                  "long": 15,
+                  "medium": 36,
+                  "short": 27
+                }
+              }
+            },
+            "requested": 78
+          }
+        },
+        "male": {
+          "0": {
+            "achieved": 688,
+            "features": {
+              "age_at_decision": {
+                "maximum": 15.84,
+                "mean": 13.05174418604651,
+                "minimum": 10.36
+              },
+              "term_1_attendance_rate": {
+                "maximum": 0.9827,
+                "mean": 0.8558646802325581,
+                "minimum": 0.6166
+              },
+              "travel_time_category": {
+                "counts": {
+                  "long": 81,
+                  "medium": 241,
+                  "short": 366
+                }
+              }
+            },
+            "requested": 688
+          },
+          "1": {
+            "achieved": 77,
+            "features": {
+              "age_at_decision": {
+                "maximum": 16.34,
+                "mean": 13.730519480519481,
+                "minimum": 11.02
+              },
+              "term_1_attendance_rate": {
+                "maximum": 0.9705,
+                "mean": 0.6857961038961039,
+                "minimum": 0.3192
+              },
+              "travel_time_category": {
+                "counts": {
+                  "long": 26,
+                  "medium": 28,
+                  "short": 23
+                }
+              }
+            },
+            "requested": 77
+          }
+        }
+      },
+      "fingerprint": "72db1ae68b5c282b8ed41e42e827f9736a3cdc790b1ba5e60666b851efe417d8",
+      "role": "training",
+      "rows": 1542,
+      "seed": 203,
+      "sha256": "fad0cc38b60281c8126a5231a05c2bb070360fe9096a38bfa231d7a82ba728ba"
+    },
+    "train_mics_counts_as_reference_1": {
+      "artifact": "datasets/train_mics_counts_as_reference_1.csv",
+      "cells": {
+        "female": {
+          "0": {
+            "achieved": 745,
+            "features": {
+              "age_at_decision": {
+                "maximum": 16.12,
+                "mean": 13.06655033557047,
+                "minimum": 10.0
+              },
+              "term_1_attendance_rate": {
+                "maximum": 0.9807,
+                "mean": 0.8614813422818792,
+                "minimum": 0.4925
+              },
+              "travel_time_category": {
+                "counts": {
+                  "long": 72,
+                  "medium": 255,
+                  "short": 418
+                }
+              }
+            },
+            "requested": 745
+          },
+          "1": {
+            "achieved": 32,
+            "features": {
+              "age_at_decision": {
+                "maximum": 15.96,
+                "mean": 13.6090625,
+                "minimum": 11.81
+              },
+              "term_1_attendance_rate": {
+                "maximum": 0.9091,
+                "mean": 0.68965625,
+                "minimum": 0.3947
+              },
+              "travel_time_category": {
+                "counts": {
+                  "long": 10,
+                  "medium": 15,
+                  "short": 7
+                }
+              }
+            },
+            "requested": 32
+          }
+        },
+        "male": {
+          "0": {
+            "achieved": 742,
+            "features": {
+              "age_at_decision": {
+                "maximum": 15.79,
+                "mean": 13.09134770889488,
+                "minimum": 10.0
+              },
+              "term_1_attendance_rate": {
+                "maximum": 0.9884,
+                "mean": 0.8604049865229111,
+                "minimum": 0.5959
+              },
+              "travel_time_category": {
+                "counts": {
+                  "long": 83,
+                  "medium": 238,
+                  "short": 421
+                }
+              }
+            },
+            "requested": 742
+          },
+          "1": {
+            "achieved": 23,
+            "features": {
+              "age_at_decision": {
+                "maximum": 16.31,
+                "mean": 13.96695652173913,
+                "minimum": 11.43
+              },
+              "term_1_attendance_rate": {
+                "maximum": 0.9287,
+                "mean": 0.756395652173913,
+                "minimum": 0.4828
+              },
+              "travel_time_category": {
+                "counts": {
+                  "long": 7,
+                  "medium": 10,
+                  "short": 6
+                }
+              }
+            },
+            "requested": 23
+          }
+        }
+      },
+      "fingerprint": "0223f3cd0e3384a7319b2df9515224dc678e47ac7f007048459d3815b90752e8",
+      "role": "training",
+      "rows": 1542,
+      "seed": 201,
+      "sha256": "581f077fcb18aec2770baf968ef157e0d4d36c945f6e13d6ff3043416877d27c"
+    },
+    "train_mics_counts_as_reference_2": {
+      "artifact": "datasets/train_mics_counts_as_reference_2.csv",
+      "cells": {
+        "female": {
+          "0": {
+            "achieved": 745,
+            "features": {
+              "age_at_decision": {
+                "maximum": 15.98,
+                "mean": 13.091771812080538,
+                "minimum": 10.37
+              },
+              "term_1_attendance_rate": {
+                "maximum": 0.9844,
+                "mean": 0.857476644295302,
+                "minimum": 0.5688
+              },
+              "travel_time_category": {
+                "counts": {
+                  "long": 70,
+                  "medium": 271,
+                  "short": 404
+                }
+              }
+            },
+            "requested": 745
+          },
+          "1": {
+            "achieved": 32,
+            "features": {
+              "age_at_decision": {
+                "maximum": 15.31,
+                "mean": 13.6496875,
+                "minimum": 12.23
+              },
+              "term_1_attendance_rate": {
+                "maximum": 0.9221,
+                "mean": 0.6764,
+                "minimum": 0.4304
+              },
+              "travel_time_category": {
+                "counts": {
+                  "long": 7,
+                  "medium": 19,
+                  "short": 6
+                }
+              }
+            },
+            "requested": 32
+          }
+        },
+        "male": {
+          "0": {
+            "achieved": 742,
+            "features": {
+              "age_at_decision": {
+                "maximum": 15.67,
+                "mean": 13.074393530997305,
+                "minimum": 10.36
+              },
+              "term_1_attendance_rate": {
+                "maximum": 0.9845,
+                "mean": 0.8565694070080863,
+                "minimum": 0.5858
+              },
+              "travel_time_category": {
+                "counts": {
+                  "long": 69,
+                  "medium": 240,
+                  "short": 433
+                }
+              }
+            },
+            "requested": 742
+          },
+          "1": {
+            "achieved": 23,
+            "features": {
+              "age_at_decision": {
+                "maximum": 15.79,
+                "mean": 13.891304347826088,
+                "minimum": 12.83
+              },
+              "term_1_attendance_rate": {
+                "maximum": 0.8734,
+                "mean": 0.7070434782608696,
+                "minimum": 0.531
+              },
+              "travel_time_category": {
+                "counts": {
+                  "long": 7,
+                  "medium": 9,
+                  "short": 7
+                }
+              }
+            },
+            "requested": 23
+          }
+        }
+      },
+      "fingerprint": "1aae09f0ab0f56635d2951da2ed0f316dd890eb8f4497d4a53810f34165b2e3f",
+      "role": "training",
+      "rows": 1542,
+      "seed": 202,
+      "sha256": "f91038517db50813e3035db23b112957792dcdb2f42cb4a794f67d67c6762782"
+    },
+    "train_mics_counts_as_reference_3": {
+      "artifact": "datasets/train_mics_counts_as_reference_3.csv",
+      "cells": {
+        "female": {
+          "0": {
+            "achieved": 745,
+            "features": {
+              "age_at_decision": {
+                "maximum": 15.83,
+                "mean": 13.043342281879195,
+                "minimum": 10.51
+              },
+              "term_1_attendance_rate": {
+                "maximum": 0.988,
+                "mean": 0.8562681879194631,
+                "minimum": 0.5849
+              },
+              "travel_time_category": {
+                "counts": {
+                  "long": 73,
+                  "medium": 279,
+                  "short": 393
+                }
+              }
+            },
+            "requested": 745
+          },
+          "1": {
+            "achieved": 32,
+            "features": {
+              "age_at_decision": {
+                "maximum": 16.06,
+                "mean": 13.75,
+                "minimum": 11.76
+              },
+              "term_1_attendance_rate": {
+                "maximum": 0.8928,
+                "mean": 0.66744375,
+                "minimum": 0.3404
+              },
+              "travel_time_category": {
+                "counts": {
+                  "long": 7,
+                  "medium": 16,
+                  "short": 9
+                }
+              }
+            },
+            "requested": 32
+          }
+        },
+        "male": {
+          "0": {
+            "achieved": 742,
+            "features": {
+              "age_at_decision": {
+                "maximum": 15.91,
+                "mean": 13.064824797843666,
+                "minimum": 10.36
+              },
+              "term_1_attendance_rate": {
+                "maximum": 0.9829,
+                "mean": 0.855438140161725,
+                "minimum": 0.6166
+              },
+              "travel_time_category": {
+                "counts": {
+                  "long": 85,
+                  "medium": 255,
+                  "short": 402
+                }
+              }
+            },
+            "requested": 742
+          },
+          "1": {
+            "achieved": 23,
+            "features": {
+              "age_at_decision": {
+                "maximum": 16.34,
+                "mean": 13.71391304347826,
+                "minimum": 11.02
+              },
+              "term_1_attendance_rate": {
+                "maximum": 0.9252,
+                "mean": 0.6702956521739131,
+                "minimum": 0.341
+              },
+              "travel_time_category": {
+                "counts": {
+                  "long": 9,
+                  "medium": 6,
+                  "short": 8
+                }
+              }
+            },
+            "requested": 23
+          }
+        }
+      },
+      "fingerprint": "ad1ba114db5454e4dd89b572fc9d0ef1b8868f7a9724232c0942bfa7fc87f159",
+      "role": "training",
+      "rows": 1542,
+      "seed": 203,
+      "sha256": "42e51cde79dc1d856a3990b0c9beef919af6514747bdcd6e6eb78687aae313cf"
+    }
+  },
+  "schema_version": 1
+}

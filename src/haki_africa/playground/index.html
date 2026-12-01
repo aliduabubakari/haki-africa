@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Haki Africa · Fairness playground</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✳</span> Haki Africa</div>
+      <nav class="views" aria-label="Workspace views">
+        <button type="button" data-view="design" aria-current="page">Design</button>
+        <button type="button" data-view="results">Results</button>
+        <button type="button" data-view="observed">Observed data</button>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section id="design" aria-labelledby="design-title">
+      <header class="intro">
+        <p class="kicker">Fairness playground</p>
+        <h1 id="design-title">Design an experiment</h1>
+        <p>Change who appears in the training data, then compare how models perform on the same test cohort.</p>
+      </header>
+      <div class="workspace">
+        <form id="experiment-form" class="panel" aria-label="Experiment settings">
+          <div class="panel-head">
+            <div><p class="step">STEP 1</p><h2>Choose training data</h2></div>
+            <button class="text-button" id="reset" type="button">Reset settings</button>
+          </div>
+          <label for="scenario">Scenario</label>
+          <select id="scenario">
+            <option value="rare">Ghana JHS continuation · Rare outcome</option>
+            <option value="shift">Ghana JHS continuation · Unequal group rates</option>
+          </select>
+          <p class="field-note">The test cohort uses simulated rows with proportions taken from Ghana MICS.</p>
+          <div class="number-row">
+            <div><label for="rows">Training rows</label><input id="rows" type="number" min="200" max="5000" step="1" value="1542" required></div>
+            <div><label for="female-share">Female group share (%)</label><input id="female-share" type="number" min="5" max="95" step=".1" value="50.4" required></div>
+          </div>
+          <div class="number-row">
+            <div><label for="female-rate">Female outcome rate (%)</label><input id="female-rate" type="number" min="0" max="80" step=".1" value="10" required></div>
+            <div><label for="male-rate">Male outcome rate (%)</label><input id="male-rate" type="number" min="0" max="80" step=".1" value="10" required></div>
+          </div>
+          <div class="panel-head separator"><div><p class="step">STEP 2</p><h2>Choose a model</h2></div></div>
+          <label for="estimator">Estimator</label>
+          <select id="estimator"><option value="logistic_regression">Logistic regression</option><option value="random_forest">Random forest</option></select>
+          <div class="panel-head separator"><div><p class="step">STEP 3</p><h2>Choose a fairness objective</h2></div></div>
+          <label for="objective">What should the comparison focus on?</label>
+          <select id="objective">
+            <option value="explore">Explore training imbalance</option>
+            <option value="demographic_parity">Comparable predicted positive rates (demographic parity)</option>
+            <option value="equal_opportunity">Comparable detection of actual positives (equality of opportunity)</option>
+            <option value="equalized_odds">Comparable detection and false alerts (equalized odds)</option>
+          </select>
+          <label class="checkbox"><input id="group-at-prediction" type="checkbox"> Group membership is available and permitted at prediction time</label>
+          <label for="method">Compare the baseline with</label>
+          <select id="method"><option value="recommend">Recommended method</option><option value="all_eligible">All eligible methods</option></select>
+          <p class="field-note" id="method-recommendation" role="status"></p>
+          <details class="method-details"><summary>Why a method is available or blocked</summary><ul id="method-options"></ul></details>
+          <div class="form-actions"><button class="primary" id="run" type="submit">Run comparison</button><span id="run-status" role="status"></span></div>
+        </form>
+        <aside class="preview-stack">
+          <section class="panel preview" aria-labelledby="preview-title">
+            <p class="step">TRAINING PREVIEW</p>
+            <h2 id="preview-title">Who is represented?</h2>
+            <div id="preview-bars" aria-live="polite"></div>
+            <div class="legend"><span><i class="negative"></i> Continues</span><span><i class="positive"></i> Does not continue</span></div>
+            <table><thead><tr><th scope="col">Group</th><th scope="col">Total</th><th scope="col">Non-continuation</th></tr></thead><tbody id="cells"></tbody></table>
+            <p class="field-note" id="preview-note"></p>
+          </section>
+          <section class="panel provenance" aria-labelledby="provenance-title">
+            <p class="step">DATA PROVENANCE</p>
+            <h2 id="provenance-title">Simulated education data</h2>
+            <p>The feature distributions are hypothetical. MICS household-member counts anchor the reference proportions.</p>
+            <a href="https://microdata.statsghana.gov.gh/index.php/catalog/111" target="_blank" rel="noopener">Ghana MICS 2017/18 source</a>
+          </section>
+        </aside>
+      </div>
+    </section>
+    <section id="results" hidden aria-labelledby="results-title">
+      <header class="intro"><p class="kicker">Simulation results</p><h1 id="results-title">Compare model performance</h1><p>Each method is evaluated on the same simulated reference cohort. Gaps are absolute differences across groups. Score AP measures the underlying ranking before any thresholds change.</p></header>
+      <div class="panel" id="run-results"><h2>Current run</h2><p id="result-message" role="status">Run an experiment from the Design view to see its results.</p><div id="current-table"></div><div class="downloads" id="downloads"></div></div>
+      <div class="panel archive"><div class="panel-head"><div><p class="step">PRESERVED REFERENCE</p><h2>First Haki Africa run</h2></div><span class="tag">v0.1</span></div><p>Three replicates per arm. The table shows the average across the original replicates.</p><div id="baseline-table"></div></div>
+    </section>
+    <section id="observed" hidden aria-labelledby="observed-title">
+      <header class="intro"><p class="kicker">Observed data</p><h1 id="observed-title">Ghana MICS benchmark</h1><p>Compare training methods on the same held-out survey records.</p></header>
+      <form id="observed-form" class="panel observed-setup" hidden>
+        <h2>Run on local MICS data</h2>
+        <div class="number-row">
+          <div><label for="observed-cohort">Prior-year cohort</label><select id="observed-cohort"><option value="jhs1">JHS 1</option><option value="jhs12">JHS 1 and 2</option></select></div>
+          <div><label for="observed-target">Training outcome target (%)</label><input id="observed-target" type="number" min="5" max="40" step=".1" value="10" required></div>
+        </div>
+        <label class="checkbox"><input id="include-ctgan" type="checkbox"> Include CTGAN (takes longer)</label>
+        <p class="field-note">Always compare observed training, reweighting, resampling and the fitted copula. Positive cases are added during training only.</p>
+        <div class="form-actions"><button class="primary" id="run-observed" type="submit">Run MICS comparison</button><span id="observed-status" role="status"></span></div>
+      </form>
+      <div class="panel"><h2>Observed non-attendance</h2><p id="observed-note">Loading available results…</p><div id="observed-table"></div><div class="downloads" id="observed-downloads"></div></div>
+    </section>
+  </main>
+  <footer>Haki Africa <span>·</span> Local fairness playground</footer>
+</body>
+</html>

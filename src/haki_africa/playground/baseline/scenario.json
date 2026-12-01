@@ -1,0 +1,90 @@
+{
+  "assumptions": [
+    "All predictor distributions are hypothetical. The simulator draws features independently given label and group.",
+    "Lower simulated attendance and longer simulated travel are associated with non-continuation by design.",
+    "The group labels match the categories used in the example audit. The simulator makes no empirical claim about differences by group."
+  ],
+  "audit_attribute": "recorded_sex",
+  "evidence_level": "illustrative",
+  "features": {
+    "age_at_decision": {
+      "by_group": {},
+      "by_label": {
+        "0": {
+          "decimals": 2,
+          "kind": "normal",
+          "maximum": 18.0,
+          "mean": 13.1,
+          "minimum": 10.0,
+          "sd": 0.9
+        },
+        "1": {
+          "decimals": 2,
+          "kind": "normal",
+          "maximum": 18.0,
+          "mean": 13.7,
+          "minimum": 10.0,
+          "sd": 1.1
+        }
+      },
+      "description": "Simulated age in years at the prediction date."
+    },
+    "term_1_attendance_rate": {
+      "by_group": {},
+      "by_label": {
+        "0": {
+          "alpha": 24.0,
+          "beta": 4.0,
+          "decimals": 4,
+          "kind": "beta"
+        },
+        "1": {
+          "alpha": 9.0,
+          "beta": 4.0,
+          "decimals": 4,
+          "kind": "beta"
+        }
+      },
+      "description": "Simulated share of first-term school days attended."
+    },
+    "travel_time_category": {
+      "by_group": {},
+      "by_label": {
+        "0": {
+          "kind": "categorical",
+          "probabilities": {
+            "long": 0.1,
+            "medium": 0.35,
+            "short": 0.55
+          }
+        },
+        "1": {
+          "kind": "categorical",
+          "probabilities": {
+            "long": 0.28,
+            "medium": 0.45,
+            "short": 0.27
+          }
+        }
+      },
+      "description": "Simulated travel time to school."
+    }
+  },
+  "geography": "Ghana",
+  "groups": [
+    "female",
+    "male"
+  ],
+  "outcome": "non_continuation",
+  "outcome_definition": "No continuation by a defined follow-up point in the next academic year in the simulated setting.",
+  "population": "Illustrative JHS 1 students",
+  "prediction_cutoff": "End of the first term",
+  "row_origin": "simulated",
+  "scenario_id": "gh-jhs-continuation-illustrative",
+  "scenario_version": "0.1.0",
+  "schema_version": 1,
+  "source_urls": [
+    "https://www.unicef.org/ghana/reports/ghana-multiple-indicator-cluster-survey"
+  ],
+  "title": "Ghana junior high school continuation"
+}

@@ -1,0 +1,51 @@
+"""Templates for standalone Python replay artifacts."""
+
+from textwrap import dedent
+
+
+def simulated_script():
+    return dedent('''\
+        """Replay the simulation with its saved experiment and scenario JSON files."""
+
+        import argparse
+        from pathlib import Path
+
+        from haki_africa.runner import run_experiment
+        from haki_africa.specs import load_design
+
+
+        def main():
+            parser = argparse.ArgumentParser(description=__doc__)
+            parser.add_argument("--output", required=True, help="New directory for replay results")
+            args = parser.parse_args()
+            here = Path(__file__).resolve().parent
+            spec, scenario = load_design(here / "experiment.json", here / "scenario.json")
+            run_experiment(spec, scenario, args.output)
+
+
+        if __name__ == "__main__":
+            main()
+        ''')
+
+
+def observed_script(grades, methods, folds, seed, target, epochs):
+    header = dedent('''\
+        """Replay the benchmark using an authorised local MICS household-member file."""
+
+        import argparse
+
+        from haki_africa.observed import run_observed
+
+
+        def main():
+            parser = argparse.ArgumentParser(description=__doc__)
+            parser.add_argument("source", help="Authorised local MICS .sav or .dta file")
+            parser.add_argument("--output", required=True, help="New directory for replay results")
+            args = parser.parse_args()
+        ''')
+    run = (
+        f"    run_observed(args.source, args.output, grades={list(grades)!r}, "
+        f"methods={list(methods)!r},\n"
+        f"                 folds={folds!r}, seed={seed!r}, target={target!r}, epochs={epochs!r})\n"
+    )
+    return header + run + '\n\nif __name__ == "__main__":\n    main()\n'

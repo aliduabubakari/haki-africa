@@ -1,0 +1,22 @@
+x-observed-env: &observed-env
+  HAKI_OBSERVED_SOURCE: /input/hl.${MICS_FORMAT:-sav}
+
+services:
+  api:
+    environment: *observed-env
+    volumes:
+      - type: bind
+        source: ${MICS_FILE:?Set MICS_FILE to an authorised .sav or .dta file}
+        target: /input/hl.${MICS_FORMAT:-sav}
+        read_only: true
+        bind:
+          create_host_path: false
+  worker:
+    environment: *observed-env
+    volumes:
+      - type: bind
+        source: ${MICS_FILE:?Set MICS_FILE to an authorised .sav or .dta file}
+        target: /input/hl.${MICS_FORMAT:-sav}
+        read_only: true
+        bind:
+          create_host_path: false

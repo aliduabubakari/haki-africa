@@ -10,3 +10,10 @@ dist/
 /exports/
 /data/raw/
 /data/private/
+
+/.env
+/.haki-s3.env
+
+/.haki-aistor.env
+*.license
+/license.minio
